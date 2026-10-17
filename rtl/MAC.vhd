@@ -1,14 +1,14 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 10/12/2026 04:50:28 PM
 -- Design Name: 
 -- Module Name: MAC - Behavioral
--- Project Name: 
+-- Project Name: matrix_multiplier
 -- Target Devices: 
 -- Tool Versions: 
--- Description: 
+-- Description: single MAC for matrix multplier computing
 -- 
 -- Dependencies: 
 -- 
@@ -32,51 +32,86 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity MAC is
-    Generic (DATA_W : INTEGER);
+    Generic (DATA_W : INTEGER;
+             ACCU_W : INTEGER;
+             CST_N  : INTEGER);
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
+          -- inputs matrix coeffs
           valid_in      : in STD_LOGIC;
-          data_in1      : in STD_LOGIC_VECTOR (DATA_W - 1 downto 0);
-          data_in2      : in STD_LOGIC_VECTOR (DATA_W - 1 downto 0);
+          data_in_A     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_in_B     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
           
+          -- outputs matrix coeffs
           valid_out     : out STD_LOGIC;
-          data_out      : out STD_LOGIC_VECTOR (DATA_W - 1 downto 0);
-          result        : out STD_LOGIC_VECTOR (DATA_W - 1 downto 0));
+          data_out_A    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_out_B    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          
+          -- output MAC result
+          valid_result  : out STD_LOGIC;
+          result        : out STD_LOGIC_VECTOR ((ACCU_W - 1) downto 0));
 end MAC;
 
 architecture Behavioral of MAC is
 
-signal data_in1_s : signed(DATA_W - 1 downto 0);
-signal data_in2_s : signed(DATA_W - 1 downto 0);
-signal result_s   : signed(DATA_W - 1 downto 0);
+signal data_in_A_s : signed((DATA_W - 1) downto 0);
+signal data_in_B_s : signed((DATA_W - 1) downto 0);
+signal result_s    : signed((ACCU_W - 1) downto 0);
+
+signal cnt_valid   : integer range 0 to (CST_N - 1):= 0;
 
 begin
 
+-- process computing the MAC
 process(clk)
     begin
         if(clk'event and clk='1')then
             if(rst = '1')then
-                data_out <= (others => '0');
+                result_s <= (others => '0');
             else
                 if(valid_in = '1')then
-                    result_s <= (data_in1_s * data_in2_s) + result_s;
+                    result_s <= (data_in_A_s * data_in_B_s) + result_s;
                 end if;
             end if;
         end if;
 end process;
 
-data_in1_s <= signed(data_in1);
-data_in2_s <= signed(data_in2);
+data_in_A_s <= signed(data_in_A);
+data_in_B_s <= signed(data_in_B);
 
-result     <= STD_LOGIC_VECTOR(result_s);
+result      <= STD_LOGIC_VECTOR(result_s);
 
-
+-- process producing valid_result for the MAC result
 process(clk)
     begin
         if(clk'event and clk='1')then
-            valid_out <= valid_in;
-            data_out  <= data_in1;
+            if(rst = '1')then
+                cnt_valid <= 0;
+            else
+                valid_result <= '0';
+                
+                if(valid_in = '1')then
+                    if(cnt_valid = (CST_N - 1))then
+                        cnt_valid <= 0;
+                        valid_result <= '1';
+                    else
+                        cnt_valid <= cnt_valid + 1;
+                    end if;
+                end if;
+            end if;
+        end if;
+end process;
+
+
+
+-- process passing matrix coeffs to next MAC
+process(clk)
+    begin
+        if(clk'event and clk='1')then
+            valid_out  <= valid_in;
+            data_out_A <= data_in_A;
+            data_out_B <= data_in_B;
         end if;
 end process;
 
