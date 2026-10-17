@@ -21,23 +21,91 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
 
 -- Uncomment the following library declaration if using
 -- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
+
 
 -- Uncomment the following library declaration if instantiating
 -- any Xilinx leaf cells in this code.
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
+use work.matrix_pkg.ALL;
+
 entity matrix_multiplier is
---  Port ( );
+    Port (clk            : in STD_LOGIC;
+          rst            : in STD_LOGIC;
+          
+          -- inputs matrix coeffs
+          valid_coeff_in : in valid_t;
+          coeff_A        : in coeff_t;
+          coeff_B        : in coeff_t;
+          
+          -- output MAC result
+          valid_result   : out bus_valid_result_t;
+          coeff_C        : out matrix_t);
 end matrix_multiplier;
 
 architecture Behavioral of matrix_multiplier is
 
+
+type row_t is array (0 to CST_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type bus_A_t is array (0 to CST_M-1) of row_t;
+signal A_bus : bus_A_t;
+
+type col_t is array (0 to CST_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type bus_B_t is array (0 to CST_M) of col_t;
+signal B_bus : bus_B_t;
+
+type valid_t is array (0 to CST_P) of STD_LOGIC;
+type bus_valid_t is array (0 to CST_M-1) of valid_t;
+signal valid_bus : bus_valid_t;
+
 begin
 
+    COEFF_A_IN : for i in 0 to CST_M-1 generate
+    begin
+        A_bus(i)(0) <= coeff_A(i);
+    end generate COEFF_A_IN;
+    
+    COEFF_B_IN : for j in 0 to CST_P-1 generate
+    begin
+        B_bus(0)(j) <= coeff_B(j);
+    end generate COEFF_B_IN;
+    
+    VALID_IN : for k in 0 to CST_M-1 generate
+    begin
+        valid_bus(k)(0) <= valid_coeff_in(k);
+    end generate VALID_IN;
+
+    -- MACs
+    GEN_ROW : for i in 0 to CST_M-1 generate
+        GEN_COL : for j in 0 to CST_P-1 generate
+
+            MAC_INST : entity work.MAC
+            generic map(
+                DATA_W  => DATA_W,
+                ACCU_W  => ACCU_W,
+                CST_N   => CST_N)
+            port map(
+                clk          => clk,
+                rst          => rst,
+                
+                valid_in     => valid_bus(i)(j),
+                data_in_A    => A_bus(i)(j),
+                data_in_B    => B_bus(j)(i),
+                
+                valid_out    => valid_bus(i)(j+1),
+                data_out_A   => A_bus(i)(j+1),
+                data_out_B   => B_bus(j+1)(i),
+                
+                valid_result => valid_result(i)(j),
+                result       => coeff_C(i)(j)
+            );
+            
+        end generate GEN_COL;
+    end generate GEN_ROW;
 
 end Behavioral;
