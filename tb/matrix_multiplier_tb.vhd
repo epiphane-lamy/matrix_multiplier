@@ -110,30 +110,6 @@ begin
     
     
     -- start matrix 2x2 X 2x2
---    valid_coeff_in(0) <= '1';
---    coeff_A(0)        <= x"01";
---    coeff_B(0)        <= x"01";
-    
---    wait for clock_period;
-    
---    valid_coeff_in(1) <= '1';
---    coeff_A(0)        <= x"02";
---    coeff_B(0)        <= x"03";
---    coeff_A(1)        <= x"03";
---    coeff_B(1)        <= x"02";
-    
---    wait for clock_period;
---    valid_coeff_in(0) <= '0';
---    coeff_A(1)        <= x"04";
---    coeff_B(1)        <= x"04";
-    
---    wait for clock_period;
---    valid_coeff_in(1) <= '0';
-    
-    -- end matrix 2x2 X 2x2
-    
-    
-    -- start matrix 3x2 X 2x2
     valid_coeff_in(0) <= '1';
     coeff_A(0)        <= x"01";
     coeff_B(0)        <= x"01";
@@ -150,19 +126,74 @@ begin
     valid_coeff_in(0) <= '0';
     coeff_A(1)        <= x"04";
     coeff_B(1)        <= x"04";
-    valid_coeff_in(2) <= '1';
-    coeff_A(2)        <= x"05";
     
     wait for clock_period;
     valid_coeff_in(1) <= '0';
-    coeff_A(2)        <= x"06";
+    
+    -- end matrix 2x2 X 2x2
     
     
-    wait for clock_period;
-    valid_coeff_in(2) <= '0';
+    --start matrix 3x2 X 2x2
+--    valid_coeff_in(0) <= '1';
+--    coeff_A(0)        <= x"01";
+--    coeff_B(0)        <= x"01";
+    
+--    wait for clock_period;
+    
+--    valid_coeff_in(1) <= '1';
+--    coeff_A(0)        <= x"02";
+--    coeff_B(0)        <= x"03";
+--    coeff_A(1)        <= x"03";
+--    coeff_B(1)        <= x"02";
+    
+--    wait for clock_period;
+--    valid_coeff_in(0) <= '0';
+--    coeff_A(1)        <= x"04";
+--    coeff_B(1)        <= x"04";
+--    valid_coeff_in(2) <= '1';
+--    coeff_A(2)        <= x"05";
+    
+--    wait for clock_period;
+--    valid_coeff_in(1) <= '0';
+--    coeff_A(2)        <= x"06";
+    
+    
+--    wait for clock_period;
+--    valid_coeff_in(2) <= '0';
     
     -- end matrix 3x2 X 2x2
     
+    --start matrix 3x2 X 2x3
+--    valid_coeff_in(0) <= '1';
+--    coeff_A(0)        <= x"01";
+--    coeff_B(0)        <= x"01";
+    
+--    wait for clock_period;
+    
+--    valid_coeff_in(1) <= '1';
+--    coeff_A(0)        <= x"02";
+--    coeff_B(0)        <= x"03";
+--    coeff_A(1)        <= x"03";
+--    coeff_B(1)        <= x"02";
+    
+--    wait for clock_period;
+--    valid_coeff_in(0) <= '0';
+--    coeff_A(1)        <= x"04";
+--    coeff_B(1)        <= x"04";
+--    valid_coeff_in(2) <= '1';
+--    coeff_A(2)        <= x"05";
+--    coeff_B(2)        <= x"05";
+    
+--    wait for clock_period;
+--    valid_coeff_in(1) <= '0';
+--    coeff_A(2)        <= x"06";
+--    coeff_B(2)        <= x"06";
+    
+    
+--    wait for clock_period;
+--    valid_coeff_in(2) <= '0';
+    
+    -- end matrix 3x2 X 2x3
        
     wait for 20 * clock_period;
 

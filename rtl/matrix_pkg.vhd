@@ -35,7 +35,7 @@ use IEEE.NUMERIC_STD.ALL;
 package matrix_pkg is
     constant DATA_W : positive := 8;
     constant ACCU_W : positive := 32;
-    constant CST_M  : positive := 3;
+    constant CST_M  : positive := 2;
     constant CST_N  : positive := 2;
     constant CST_P  : positive := 2;
 
