@@ -95,11 +95,11 @@ begin
                 
                 valid_in     => valid_bus(i)(j),
                 data_in_A    => A_bus(i)(j),
-                data_in_B    => B_bus(j)(i),
+                data_in_B    => B_bus(i)(j),
                 
                 valid_out    => valid_bus(i)(j+1),
                 data_out_A   => A_bus(i)(j+1),
-                data_out_B   => B_bus(j+1)(i),
+                data_out_B   => B_bus(i+1)(j),
                 
                 valid_result => valid_result(i)(j),
                 result       => coeff_C(i)(j)

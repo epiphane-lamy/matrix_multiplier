@@ -127,6 +127,8 @@ begin
     coeff_A(1)        <= x"04";
     coeff_B(1)        <= x"04";
     
+    wait for clock_period;
+    valid_coeff_in(1) <= '0';
     
     wait for 20 * clock_period;
     valid_coeff_in(1) <= '0';
