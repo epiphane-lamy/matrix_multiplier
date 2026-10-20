@@ -40,8 +40,8 @@ entity matrix_multiplier is
           
           -- inputs matrix coeffs
           valid_coeff_in : in valid_t;
-          coeff_A        : in coeff_t;
-          coeff_B        : in coeff_t;
+          coeff_A        : in coeff_A_t;
+          coeff_B        : in coeff_B_t;
           
           -- output MAC result
           valid_result   : out bus_valid_result_t;
@@ -101,8 +101,8 @@ begin
                 data_out_A   => A_bus(i)(j+1),
                 data_out_B   => B_bus(i+1)(j),
                 
-                valid_result => valid_result(i)(j),
-                result       => coeff_C(i)(j)
+                valid_result => valid_result(j)(i),
+                result       => coeff_C(j)(i)
             );
             
         end generate GEN_COL;
