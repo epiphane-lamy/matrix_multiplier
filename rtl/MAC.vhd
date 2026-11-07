@@ -75,7 +75,12 @@ process(clk)
                 result_s <= (others => '0');
             else
                 if(valid_in = '1')then
-                    result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W) + result_s;
+                    if(cnt_valid = 0)then
+                        -- premier element d'un produit scalaire : on repart de zero
+                        result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W);
+                    else
+                        result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W) + result_s;
+                    end if;
                 end if;
             end if;
         end if;
