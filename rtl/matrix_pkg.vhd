@@ -35,16 +35,19 @@ use IEEE.NUMERIC_STD.ALL;
 package matrix_pkg is
     constant DATA_W : positive := 8;
     constant ACCU_W : positive := 32;
-    constant CST_M  : positive := 2;
+    constant CST_M  : positive := 3;
     constant CST_N  : positive := 2;
-    constant CST_P  : positive := 2;
+    constant CST_P  : positive := 3;
 
     type coeff_A_t is array (0 to CST_M-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
     type coeff_B_t is array (0 to CST_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
-    type coeff_result_t is array (0 to CST_M-1) of STD_LOGIC_VECTOR(ACCU_W-1 downto 0);
-    type matrix_t is array (0 to CST_P-1) of coeff_result_t;
+    type coeff_result_t is array (0 to CST_P-1) of STD_LOGIC_VECTOR(ACCU_W-1 downto 0);
+    type matrix_t is array (0 to CST_M-1) of coeff_result_t;
     	
-    type valid_t is array (0 to CST_M-1) of STD_LOGIC;
-    type bus_valid_result_t is array (0 to CST_P-1) of valid_t;
+    	
+    type valid_row_t is array (0 to CST_M-1) of STD_LOGIC;
+    
+    type valid_t is array (0 to CST_P-1) of STD_LOGIC;
+    type bus_valid_result_t is array (0 to CST_M-1) of valid_t;
 end package matrix_pkg;
 

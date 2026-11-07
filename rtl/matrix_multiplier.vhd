@@ -35,11 +35,12 @@ use IEEE.NUMERIC_STD.ALL;
 use work.matrix_pkg.ALL;
 
 entity matrix_multiplier is
+    Generic (NB_DSP      : INTEGER:=11);
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
           -- inputs matrix coeffs
-          valid_coeff_in : in valid_t;
+          valid_coeff_in : in valid_row_t;
           coeff_A        : in coeff_A_t;
           coeff_B        : in coeff_B_t;
           
@@ -51,6 +52,16 @@ end matrix_multiplier;
 architecture Behavioral of matrix_multiplier is
 
 
+function get_use_dsp(index : INTEGER; nb_dsp : INTEGER) return STRING is
+begin
+    if index < nb_dsp then
+        return "yes";
+    else
+        return "no";
+    end if;
+end function;
+
+
 type row_t is array (0 to CST_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
 type bus_A_t is array (0 to CST_M-1) of row_t;
 signal A_bus : bus_A_t;
@@ -59,9 +70,9 @@ type col_t is array (0 to CST_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
 type bus_B_t is array (0 to CST_M) of col_t;
 signal B_bus : bus_B_t;
 
-type valid_t is array (0 to CST_P) of STD_LOGIC;
-type bus_valid_t is array (0 to CST_M-1) of valid_t;
-signal valid_bus : bus_valid_t;
+type row_valid_result_t is array (0 to CST_P) of STD_LOGIC;
+type grid_valid_result_t is array (0 to CST_M-1) of row_valid_result_t;
+signal valid_bus : grid_valid_result_t;
 
 begin
 
@@ -83,12 +94,13 @@ begin
     -- MACs
     GEN_ROW : for i in 0 to CST_M-1 generate
         GEN_COL : for j in 0 to CST_P-1 generate
-
+            
             MAC_INST : entity work.MAC
             generic map(
                 DATA_W  => DATA_W,
                 ACCU_W  => ACCU_W,
-                CST_N   => CST_N)
+                CST_N   => CST_N,
+                DSP     => get_use_dsp(i*CST_P + j, NB_DSP))
             port map(
                 clk          => clk,
                 rst          => rst,
@@ -101,8 +113,8 @@ begin
                 data_out_A   => A_bus(i)(j+1),
                 data_out_B   => B_bus(i+1)(j),
                 
-                valid_result => valid_result(j)(i),
-                result       => coeff_C(j)(i)
+                valid_result => valid_result(i)(j),
+                result       => coeff_C(i)(j)
             );
             
         end generate GEN_COL;

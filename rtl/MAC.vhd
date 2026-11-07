@@ -32,9 +32,10 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity MAC is
-    Generic (DATA_W : INTEGER;
-             ACCU_W : INTEGER;
-             CST_N  : INTEGER);
+    Generic (DATA_W  : INTEGER;
+             ACCU_W  : INTEGER;
+             CST_N   : INTEGER;
+             DSP     : STRING:="yes");
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
@@ -61,6 +62,9 @@ signal result_s    : signed((ACCU_W - 1) downto 0);
 
 signal cnt_valid   : integer range 0 to (CST_N - 1):= 0;
 
+attribute use_dsp : string;
+attribute use_dsp of result_s : signal is DSP;
+
 begin
 
 -- process computing the MAC
@@ -71,7 +75,7 @@ process(clk)
                 result_s <= (others => '0');
             else
                 if(valid_in = '1')then
-                    result_s <= (data_in_A_s * data_in_B_s) + result_s;
+                    result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W) + result_s;
                 end if;
             end if;
         end if;
@@ -88,6 +92,7 @@ process(clk)
         if(clk'event and clk='1')then
             if(rst = '1')then
                 cnt_valid <= 0;
+                valid_result <= '0';
             else
                 valid_result <= '0';
                 
