@@ -32,17 +32,17 @@ use IEEE.NUMERIC_STD.ALL;
 --library UNISIM;
 --use UNISIM.VComponents.all;
 
-use work.matrix_pkg.ALL;
+use work.matrix_multiplier_pkg.ALL;
 
 entity matrix_multiplier is
-    Generic (NB_DSP      : INTEGER:=11);
+    Generic (NB_DSP      : INTEGER:=4);
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
           -- inputs matrix coeffs
-          valid_coeff_in : in valid_row_t;
-          coeff_A        : in coeff_A_t;
-          coeff_B        : in coeff_B_t;
+          valid_coeff_in : in STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
+          coeff_A        : in STD_LOGIC_VECTOR(PAR_M*DATA_W-1 downto 0);
+          coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
           
           -- output MAC result
           valid_result   : out bus_valid_result_t;
@@ -62,45 +62,45 @@ begin
 end function;
 
 
-type row_t is array (0 to CST_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
-type bus_A_t is array (0 to CST_M-1) of row_t;
+type row_t is array (0 to PAR_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type bus_A_t is array (0 to PAR_M-1) of row_t;
 signal A_bus : bus_A_t;
 
-type col_t is array (0 to CST_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
-type bus_B_t is array (0 to CST_M) of col_t;
+type col_t is array (0 to PAR_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type bus_B_t is array (0 to PAR_M) of col_t;
 signal B_bus : bus_B_t;
 
-type row_valid_result_t is array (0 to CST_P) of STD_LOGIC;
-type grid_valid_result_t is array (0 to CST_M-1) of row_valid_result_t;
+type row_valid_result_t is array (0 to PAR_P) of STD_LOGIC;
+type grid_valid_result_t is array (0 to PAR_M-1) of row_valid_result_t;
 signal valid_bus : grid_valid_result_t;
 
 begin
 
-    COEFF_A_IN : for i in 0 to CST_M-1 generate
+    COEFF_A_IN : for i in 0 to PAR_M-1 generate
     begin
-        A_bus(i)(0) <= coeff_A(i);
+        A_bus(i)(0) <= coeff_A((i+1)*DATA_W-1 downto i*DATA_W);
     end generate COEFF_A_IN;
     
-    COEFF_B_IN : for j in 0 to CST_P-1 generate
+    COEFF_B_IN : for j in 0 to PAR_P-1 generate
     begin
-        B_bus(0)(j) <= coeff_B(j);
+        B_bus(0)(j) <= coeff_B((j+1)*DATA_W-1 downto j*DATA_W);
     end generate COEFF_B_IN;
     
-    VALID_IN : for k in 0 to CST_M-1 generate
+    VALID_IN : for k in 0 to PAR_M-1 generate
     begin
         valid_bus(k)(0) <= valid_coeff_in(k);
     end generate VALID_IN;
 
     -- MACs
-    GEN_ROW : for i in 0 to CST_M-1 generate
-        GEN_COL : for j in 0 to CST_P-1 generate
+    GEN_ROW : for i in 0 to PAR_M-1 generate
+        GEN_COL : for j in 0 to PAR_P-1 generate
             
             MAC_INST : entity work.MAC
             generic map(
                 DATA_W  => DATA_W,
                 ACCU_W  => ACCU_W,
-                CST_N   => CST_N,
-                DSP     => get_use_dsp(i*CST_P + j, NB_DSP))
+                CST_N   => N,
+                DSP     => get_use_dsp(i*PAR_P + j, NB_DSP))
             port map(
                 clk          => clk,
                 rst          => rst,

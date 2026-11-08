@@ -20,35 +20,11 @@
 --   on IGNORE les resultats correspondants a l'ecriture dans C.
 ----------------------------------------------------------------------------------
 
-package ctrl_pkg is
-    function clog2(n : positive) return positive;
-    constant M      : positive := 4;
-    constant N      : positive := 2;
-    constant P      : positive := 4;
-    constant PAR_M  : positive := 2;
-    constant PAR_P  : positive := 2;
-    constant AW_A   : positive := clog2(((M + PAR_M - 1) / PAR_M) * N);
-    constant AW_B   : positive := clog2(((P + PAR_P - 1) / PAR_P) * N);
-end package ctrl_pkg;
-
-package body ctrl_pkg is
-    function clog2(n : positive) return positive is
-        variable r : positive := 1;
-        variable v : positive := 2;
-    begin
-        while v < n loop
-            v := v * 2;
-            r := r + 1;
-        end loop;
-        return r;
-    end function;
-end package body ctrl_pkg;
-
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
-use work.ctrl_pkg.ALL;
+use work.matrix_multiplier_pkg.ALL;
 
 entity tiling_ctrl is
     Port (

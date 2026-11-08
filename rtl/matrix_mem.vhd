@@ -2,42 +2,10 @@
 -- Memoire complete A + B
 ------------------------------------------------------------------------------
 
-package matrix_mem_pkg is
-        function clog2(n : positive) return positive;
-        constant DATA_W  : positive := 8;
-        constant M       : positive := 4;
-        constant N       : positive := 2;
-        constant P       : positive := 4;
-        constant PAR_M   : positive := 2;
-        constant PAR_P   : positive := 2;
-        constant STYLE_A : string   := "distributed";
-        constant STYLE_B : string   := "distributed";
-        constant DEPTH_A : positive := ((M + PAR_M - 1) / PAR_M) * N;
-        constant DEPTH_B : positive := ((P + PAR_P - 1) / PAR_P) * N;
-        constant AW_A    : positive := clog2(((M + PAR_M - 1) / PAR_M) * N);
-        constant AW_B    : positive := clog2(((P + PAR_P - 1) / PAR_P) * N);
-end package matrix_mem_pkg;
-
-
-package body matrix_mem_pkg is
-    function clog2(n : positive) return positive is
-        variable r : positive := 1;
-        variable v : positive := 2;
-    begin
-        while v < n loop
-            v := v * 2;
-            r := r + 1;
-        end loop;
-        return r;
-    end function;
-end package body matrix_mem_pkg;
-
-
-
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
-use work.matrix_mem_pkg.ALL;
+use work.matrix_multiplier_pkg.ALL;
  
 entity matrix_mem is
     Port (
