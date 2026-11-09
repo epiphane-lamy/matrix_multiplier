@@ -44,9 +44,6 @@ end tiling_ctrl;
 
 architecture Behavioral of tiling_ctrl is
 
-    constant NTI : positive := (M + PAR_M - 1) / PAR_M;   -- tuiles en i
-    constant NTJ : positive := (P + PAR_P - 1) / PAR_P;   -- tuiles en j
-
     type state_t is (IDLE, RUN);
     signal state : state_t := IDLE;
 

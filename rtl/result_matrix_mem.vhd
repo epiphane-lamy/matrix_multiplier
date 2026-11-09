@@ -1,0 +1,91 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date: 11/09/2026 07:30:28 PM
+-- Design Name: 
+-- Module Name: result_matrix_mem - Behavioral
+-- Project Name: 
+-- Target Devices: 
+-- Tool Versions: 
+-- Description: 
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+use work.matrix_multiplier_pkg.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx leaf cells in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity result_matrix_mem is
+    Port (
+        clk          : in  STD_LOGIC;
+        rst          : in  STD_LOGIC;
+        
+        valid_result : in bus_valid_result_t;
+        coeff_C      : in matrix_t);
+end result_matrix_mem;
+
+architecture Behavioral of result_matrix_mem is
+
+
+type row_cnt_t is array (0 to PAR_P-1) of integer range 0 to (DEPTH_C - 1);
+type matrix_cnt_t is array (0 to PAR_M-1) of row_cnt_t;
+signal cnt_addr : matrix_cnt_t;
+
+begin
+
+    GEN_BANKS_C_COL : for i in 0 to PAR_M-1 generate
+        GEN_BANKS_C_ROW : for j in 0 to PAR_P-1 generate
+        
+            signal waddr : unsigned(AW_C-1 downto 0);
+            
+            begin
+            
+            waddr <= to_unsigned(cnt_addr(i)(j), AW_C);
+            
+            process(clk)
+            begin
+                if rising_edge(clk) then
+                    if(rst = '1')then
+                        cnt_addr(i)(j) <= 0;
+                    else
+                        if(valid_result(i)(j) = '1')then
+                            cnt_addr(i)(j) <= cnt_addr(i)(j) + 1;
+                        end if;
+                    end if;
+                end if;
+            end process;
+
+            BANK_C : entity work.bank_ram
+                generic map (DATA_W => ACCU_W,
+                             DEPTH  => DEPTH_C,
+                             ADDR_W => AW_C,
+                             STYLE  => STYLE_C)
+                port map (
+                    clk   => clk,
+                    we    => valid_result(i)(j),
+                    waddr => waddr,
+                    wdata => coeff_C(i)(j),
+                    raddr => (others => '0'),
+                    rdata => open);
+        end generate;
+    end generate;
+
+end Behavioral;

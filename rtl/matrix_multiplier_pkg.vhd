@@ -45,8 +45,13 @@ package matrix_multiplier_pkg is
     constant STYLE_B : string   := "distributed";
     constant DEPTH_A : positive := ((M + PAR_M - 1) / PAR_M) * N;
     constant DEPTH_B : positive := ((P + PAR_P - 1) / PAR_P) * N;
+    constant NTI     : positive := (M + PAR_M - 1) / PAR_M;   -- tuiles en i
+    constant NTJ     : positive := (P + PAR_P - 1) / PAR_P;   -- tuiles en j
     constant AW_A    : positive := clog2(((M + PAR_M - 1) / PAR_M) * N);
     constant AW_B    : positive := clog2(((P + PAR_P - 1) / PAR_P) * N);
+    constant STYLE_C : string   := "distributed";
+    constant DEPTH_C : positive := NTI * NTJ;
+    constant AW_C    : positive := clog2(DEPTH_C);
     
     type coeff_result_t is array (0 to PAR_P-1) of STD_LOGIC_VECTOR(ACCU_W-1 downto 0);
     type matrix_t is array (0 to PAR_M-1) of coeff_result_t;
