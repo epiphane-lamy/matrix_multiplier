@@ -58,11 +58,7 @@ component toplevel is
         S_AXIS_B_TVALID : in  std_logic;
         S_AXIS_B_TREADY : out std_logic;
         S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_B_TLAST  : in  std_logic;
-        
-        
-        valid_result : out bus_valid_result_t;
-        coeff_C      : out matrix_t);
+        S_AXIS_B_TLAST  : in  std_logic);
 end component toplevel;
 
 
@@ -85,10 +81,6 @@ signal S_AXIS_B_TVALID : std_logic;
 signal S_AXIS_B_TREADY : std_logic;
 signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W-1 downto 0);
 signal S_AXIS_B_TLAST  : std_logic;
-
-
-signal valid_result : bus_valid_result_t;
-signal coeff_C      : matrix_t;
 
 
 constant clock_period: time := 10 ns;
@@ -142,10 +134,7 @@ port map(
     S_AXIS_B_TVALID => S_AXIS_B_TVALID,
     S_AXIS_B_TREADY => S_AXIS_B_TREADY,
     S_AXIS_B_TDATA  => S_AXIS_B_TDATA,
-    S_AXIS_B_TLAST  => S_AXIS_B_TLAST,
-    
-    valid_result   => valid_result,
-    coeff_C        => coeff_C
+    S_AXIS_B_TLAST  => S_AXIS_B_TLAST
 );
 
 

@@ -52,11 +52,7 @@ entity toplevel is
         S_AXIS_B_TVALID : in  std_logic;
         S_AXIS_B_TREADY : out std_logic;
         S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_B_TLAST  : in  std_logic;
-        
-        
-        valid_result    : out bus_valid_result_t;
-        coeff_C         : out matrix_t);
+        S_AXIS_B_TLAST  : in  std_logic);
 end toplevel;
 
 architecture Behavioral of toplevel is
@@ -85,6 +81,10 @@ signal addr_B  : STD_LOGIC_VECTOR(PAR_P*AW_B - 1 downto 0);
 signal valid_A : STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
 signal coeff_A : STD_LOGIC_VECTOR(PAR_M*DATA_W-1 downto 0);
 signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
+        
+        
+signal valid_result : bus_valid_result_t;
+signal coeff_C      : matrix_t;
 
 begin
 
@@ -162,6 +162,15 @@ port map(
     valid_coeff_in => valid_A,
     coeff_A        => coeff_A,
     coeff_B        => coeff_B,
+    
+    valid_result   => valid_result,  
+    coeff_C        => coeff_C);
+
+--result matrix_multiplier
+result_matrix_memory : entity work.result_matrix_mem
+port map(
+    clk            => clk,
+    rst            => rst,
     
     valid_result   => valid_result,  
     coeff_C        => coeff_C);
