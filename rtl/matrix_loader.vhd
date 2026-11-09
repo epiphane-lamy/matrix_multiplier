@@ -34,11 +34,11 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity matrix_loader is
-    Port (clk            : in STD_LOGIC;
-          rst            : in STD_LOGIC;
+    Port (clk            : in  STD_LOGIC;
+          rst            : in  STD_LOGIC;
           
           start          : out STD_LOGIC;--A/B chargé -> calcul lancé
-          compute_done   : in STD_LOGIC;--calcul terminé -> A/B peut etre rechargé
+          compute_done   : in  STD_LOGIC;--calcul terminé -> A/B peut etre rechargé
           
           -- AXI4-Stream Input A
           S_AXIS_A_TVALID : in  std_logic;

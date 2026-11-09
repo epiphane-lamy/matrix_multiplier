@@ -35,32 +35,48 @@ use work.matrix_multiplier_pkg.ALL;
 
 entity toplevel is
     Port (
-        clk        : in  STD_LOGIC;
-        rst        : in  STD_LOGIC;
+        clk             : in  STD_LOGIC;
+        rst             : in  STD_LOGIC;
         
-        start      : in  STD_LOGIC;   -- pulse 1 cycle : lance le calcul
-        busy       : out STD_LOGIC;   -- '1' pendant l'emission des adresses
-        issue_done : out STD_LOGIC;   -- pulse : derniere adresse emise
+        compute_done    : in  STD_LOGIC;
+        busy            : out STD_LOGIC;   -- '1' pendant l'emission des adresses
+        issue_done      : out STD_LOGIC;   -- pulse : derniere adresse emise
         
-        -- ecriture de A : 1 coefficient par cycle (banque + adresse fournies)
-        we_A       : in  STD_LOGIC;
-        wbank_A    : in  integer range 0 to PAR_M-1;
-        waddr_A    : in  UNSIGNED(AW_A-1 downto 0);
-        wdata_A    : in  STD_LOGIC_VECTOR(DATA_W-1 downto 0);
- 
-        -- ecriture de B
-        we_B       : in  STD_LOGIC;
-        wbank_B    : in  integer range 0 to PAR_P-1;
-        waddr_B    : in  UNSIGNED(AW_B-1 downto 0);
-        wdata_B    : in  STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+        -- AXI4-Stream Input A
+        S_AXIS_A_TVALID : in  std_logic;
+        S_AXIS_A_TREADY : out std_logic;
+        S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+        S_AXIS_A_TLAST  : in  std_logic;
+      
+        -- AXI4-Stream Input B
+        S_AXIS_B_TVALID : in  std_logic;
+        S_AXIS_B_TREADY : out std_logic;
+        S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+        S_AXIS_B_TLAST  : in  std_logic;
         
         
-        valid_result : out bus_valid_result_t;
-        coeff_C      : out matrix_t);
+        valid_result    : out bus_valid_result_t;
+        coeff_C         : out matrix_t);
 end toplevel;
 
 architecture Behavioral of toplevel is
 
+
+signal start   : STD_LOGIC;--A/B chargé -> calcul lancé
+
+-- ecriture de A : 1 coefficient par cycle (banque + adresse)
+signal we_A    : STD_LOGIC;
+signal wbank_A : integer range 0 to PAR_M-1;
+signal waddr_A : UNSIGNED(AW_A-1 downto 0);
+signal wdata_A : STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+
+-- ecriture de B
+signal we_B    : STD_LOGIC;
+signal wbank_B : integer range 0 to PAR_P-1;
+signal waddr_B : UNSIGNED(AW_B-1 downto 0);
+signal wdata_B : STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+
+          
 -- vers memoires (banques aplaties : banque i = bits (i+1)*AW-1 downto i*AW)
 signal addr_A  : STD_LOGIC_VECTOR(PAR_M*AW_A - 1 downto 0);
 signal addr_B  : STD_LOGIC_VECTOR(PAR_P*AW_B - 1 downto 0);
@@ -87,6 +103,34 @@ port map(
   
     valid_A    => valid_A);
 
+--memory matrix loader
+mem_matrix_loader : entity work.matrix_loader
+port map(
+    clk             => clk,
+    rst             => rst,
+  
+    start           => start,
+    compute_done    => compute_done,
+    
+    S_AXIS_A_TVALID => S_AXIS_A_TVALID,
+    S_AXIS_A_TREADY => S_AXIS_A_TREADY,
+    S_AXIS_A_TDATA  => S_AXIS_A_TDATA,
+    S_AXIS_A_TLAST  => S_AXIS_A_TLAST,
+  
+    S_AXIS_B_TVALID => S_AXIS_B_TVALID,
+    S_AXIS_B_TREADY => S_AXIS_B_TREADY,
+    S_AXIS_B_TDATA  => S_AXIS_B_TDATA,
+    S_AXIS_B_TLAST  => S_AXIS_B_TLAST,
+    
+    we_A            => we_A,
+    wbank_A         => wbank_A,
+    waddr_A         => waddr_A,
+    wdata_A         => wdata_A,
+    
+    we_B            => we_B,
+    wbank_B         => wbank_B,
+    waddr_B         => waddr_B,
+    wdata_B         => wdata_B);
 
 --matrix_memory_bank
 matrix_memory : entity work.matrix_mem
