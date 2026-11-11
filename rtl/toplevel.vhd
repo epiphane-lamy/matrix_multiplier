@@ -38,7 +38,6 @@ entity toplevel is
         clk             : in  STD_LOGIC;
         rst             : in  STD_LOGIC;
         
-        compute_done    : in  STD_LOGIC;
         busy            : out STD_LOGIC;   -- '1' pendant l'emission des adresses
         issue_done      : out STD_LOGIC;   -- pulse : derniere adresse emise
         
@@ -52,13 +51,20 @@ entity toplevel is
         S_AXIS_B_TVALID : in  std_logic;
         S_AXIS_B_TREADY : out std_logic;
         S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_B_TLAST  : in  std_logic);
+        S_AXIS_B_TLAST  : in  std_logic;
+        
+        -- AXI4-Stream Output C
+        S_AXIS_C_TVALID : out std_logic;
+        S_AXIS_C_TREADY : in  std_logic;
+        S_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
+        S_AXIS_C_TLAST  : out std_logic);
 end toplevel;
 
 architecture Behavioral of toplevel is
 
 
 signal start   : STD_LOGIC;--A/B chargé -> calcul lancé
+signal compute_done : STD_LOGIC;  -- impulsion : C transmise en entier
 
 -- ecriture de A : 1 coefficient par cycle (banque + adresse)
 signal we_A    : STD_LOGIC;
@@ -82,9 +88,14 @@ signal valid_A : STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
 signal coeff_A : STD_LOGIC_VECTOR(PAR_M*DATA_W-1 downto 0);
 signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
         
-        
+signal start_transfert : STD_LOGIC;
+
 signal valid_result : bus_valid_result_t;
 signal coeff_C      : matrix_t;
+
+-- lecture de C : 1 coefficient par cycle (banque + adresse)
+signal addr_C  : STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
+signal rdata_C : STD_LOGIC_VECTOR((PAR_M * PAR_P) * ACCU_W - 1 downto 0);
 
 begin
 
@@ -169,11 +180,32 @@ port map(
 --result matrix_multiplier
 result_matrix_memory : entity work.result_matrix_mem
 port map(
-    clk            => clk,
-    rst            => rst,
+    clk             => clk,
+    rst             => rst,
     
-    valid_result   => valid_result,  
-    coeff_C        => coeff_C);
+    start_transfert => start_transfert,
+    
+    valid_result    => valid_result,
+    coeff_C         => coeff_C,
+    
+    addr_C          => addr_C,
+    rdata_C         => rdata_C);
    
+--memory matrix sender
+memory_matrix_sender : entity work.mem_matrix_sender
+port map(
+    clk             => clk,
+    rst             => rst,
+    
+    start_transfert => start_transfert,
+    compute_done    => compute_done,
+    
+    S_AXIS_C_TVALID => S_AXIS_C_TVALID,
+    S_AXIS_C_TREADY => S_AXIS_C_TREADY,
+    S_AXIS_C_TDATA  => S_AXIS_C_TDATA,
+    S_AXIS_C_TLAST  => S_AXIS_C_TLAST,
+    
+    addr_C          => addr_C,
+    rdata_C         => rdata_C);
 
 end Behavioral;

@@ -44,7 +44,6 @@ component toplevel is
         clk        : in  STD_LOGIC;
         rst        : in  STD_LOGIC;
         
-        compute_done : in  STD_LOGIC;   -- pulse 1 cycle : lance le calcul
         busy       : out STD_LOGIC;   -- '1' pendant l'emission des adresses
         issue_done : out STD_LOGIC;   -- pulse : derniere adresse emise
         
@@ -58,14 +57,19 @@ component toplevel is
         S_AXIS_B_TVALID : in  std_logic;
         S_AXIS_B_TREADY : out std_logic;
         S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_B_TLAST  : in  std_logic);
+        S_AXIS_B_TLAST  : in  std_logic;
+      
+        -- AXI4-Stream Output C
+        S_AXIS_C_TVALID : out std_logic;
+        S_AXIS_C_TREADY : in  std_logic;
+        S_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
+        S_AXIS_C_TLAST  : out std_logic);
 end component toplevel;
 
 
 signal clk            : STD_LOGIC := '0';
 signal rst            : STD_LOGIC := '0';
-    
-signal compute_done : STD_LOGIC;   -- pulse 1 cycle : lance le calcul
+
 signal busy       : STD_LOGIC;   -- '1' pendant l'emission des adresses
 signal issue_done : STD_LOGIC;   -- pulse : derniere adresse emise
 
@@ -82,6 +86,11 @@ signal S_AXIS_B_TREADY : std_logic;
 signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W-1 downto 0);
 signal S_AXIS_B_TLAST  : std_logic;
 
+-- AXI4-Stream Output C
+signal S_AXIS_C_TVALID : std_logic;
+signal S_AXIS_C_TREADY : std_logic;
+signal S_AXIS_C_TDATA  : std_logic_vector(ACCU_W-1 downto 0);
+signal S_AXIS_C_TLAST  : std_logic;
 
 constant clock_period: time := 10 ns;
 signal stop_the_clock: boolean := false;
@@ -122,7 +131,6 @@ port map(
     clk        => clk,
     rst        => rst,
     
-    compute_done      => compute_done,
     busy       => busy,
     issue_done => issue_done,
     
@@ -134,7 +142,12 @@ port map(
     S_AXIS_B_TVALID => S_AXIS_B_TVALID,
     S_AXIS_B_TREADY => S_AXIS_B_TREADY,
     S_AXIS_B_TDATA  => S_AXIS_B_TDATA,
-    S_AXIS_B_TLAST  => S_AXIS_B_TLAST
+    S_AXIS_B_TLAST  => S_AXIS_B_TLAST,
+    
+    S_AXIS_C_TVALID => S_AXIS_C_TVALID,
+    S_AXIS_C_TREADY => S_AXIS_C_TREADY,
+    S_AXIS_C_TDATA  => S_AXIS_C_TDATA,
+    S_AXIS_C_TLAST  => S_AXIS_C_TLAST
 );
 
 
@@ -152,16 +165,17 @@ stimulus: process
 begin
     -- Initialisation et Reset
     
-    rst     <= '1';
-    compute_done   <= '0';
+    rst              <= '1';
     
-    S_AXIS_A_TVALID <= '0';
-    S_AXIS_A_TDATA  <= (others => '0');
-    S_AXIS_A_TLAST  <= '0';
+    S_AXIS_A_TVALID  <= '0';
+    S_AXIS_A_TDATA   <= (others => '0');
+    S_AXIS_A_TLAST   <= '0';
     
-    S_AXIS_B_TVALID <= '0';
-    S_AXIS_B_TDATA  <= (others => '0');
-    S_AXIS_B_TLAST  <= '0';
+    S_AXIS_B_TVALID  <= '0';
+    S_AXIS_B_TDATA   <= (others => '0');
+    S_AXIS_B_TLAST   <= '0';
+    
+    S_AXIS_C_TREADY  <= '1';
     
     
     wait for 2 * clock_period;
@@ -203,10 +217,19 @@ begin
     S_AXIS_B_TLAST  <= '0';
  
     wait for clock_period;
+    
+    
 
  
     -- 4 tuiles x N=2 cycles + skew + latences : 30 cycles de marge
-    wait for 30 * clock_period;
+    
+    wait for 15 * clock_period;
+    S_AXIS_C_TREADY  <= '0';
+
+    wait for clock_period;
+    
+    S_AXIS_C_TREADY  <= '1';
+    wait for 15 * clock_period;
  
     stop_the_clock <= true;
     wait;
