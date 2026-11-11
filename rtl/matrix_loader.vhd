@@ -80,7 +80,7 @@ signal cnt_row_k     : integer range 0 to (N - 1):= 0;
 signal cnt_base_A    : integer range 0 to (N * M):= 0;
 
 
---signaux matrice A
+--signaux matrice B
 signal accept_B      : STD_LOGIC;
 signal tready_B      : STD_LOGIC;
 signal b_loaded      : STD_LOGIC;

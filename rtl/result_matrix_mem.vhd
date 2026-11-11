@@ -35,11 +35,17 @@ use work.matrix_multiplier_pkg.ALL;
 
 entity result_matrix_mem is
     Port (
-        clk          : in  STD_LOGIC;
-        rst          : in  STD_LOGIC;
+        clk             : in  STD_LOGIC;
+        rst             : in  STD_LOGIC;
         
-        valid_result : in bus_valid_result_t;
-        coeff_C      : in matrix_t);
+        start_transfert : out STD_LOGIC;
+        
+        valid_result    : in bus_valid_result_t;
+        coeff_C         : in matrix_t;
+        
+        -- lecture de C : 1 coefficient par cycle (banque + adresse)
+        addr_C          : in  STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
+        rdata_C         : out STD_LOGIC_VECTOR((PAR_M * PAR_P) * ACCU_W - 1 downto 0));
 end result_matrix_mem;
 
 architecture Behavioral of result_matrix_mem is
@@ -67,7 +73,11 @@ begin
                         cnt_addr(i)(j) <= 0;
                     else
                         if(valid_result(i)(j) = '1')then
-                            cnt_addr(i)(j) <= cnt_addr(i)(j) + 1;
+                            if (cnt_addr(i)(j) = DEPTH_C - 1) then
+                                cnt_addr(i)(j) <= 0;
+                            else
+                                cnt_addr(i)(j) <= cnt_addr(i)(j) + 1;
+                            end if;
                         end if;
                     end if;
                 end if;
@@ -83,9 +93,21 @@ begin
                     we    => valid_result(i)(j),
                     waddr => waddr,
                     wdata => coeff_C(i)(j),
-                    raddr => (others => '0'),
-                    rdata => open);
+                    raddr => UNSIGNED(addr_C((i * PAR_P + j + 1)*AW_C-1 downto (i * PAR_P + j)*AW_C)),
+                    rdata => rdata_C((i * PAR_P + j + 1)*ACCU_W-1 downto (i * PAR_P + j)*ACCU_W));
         end generate;
     end generate;
+    
+    -- impulsion d'un cycle, une fois la derniere ecriture effectuee
+    process(clk)
+    begin
+        if rising_edge(clk) then
+            if(cnt_addr(PAR_M-1)(PAR_P-1) = DEPTH_C-1)then
+                start_transfert <= valid_result(PAR_M-1)(PAR_P-1);
+            else
+                start_transfert <= '0';
+            end if;
+        end if;
+    end process;
 
 end Behavioral;
