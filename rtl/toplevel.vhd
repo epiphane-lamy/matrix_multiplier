@@ -34,6 +34,16 @@ use work.matrix_multiplier_pkg.ALL;
 --use UNISIM.VComponents.all;
 
 entity toplevel is
+    Generic (DATA_W     : positive := 8;
+             ACCU_W     : positive := 32;
+             M          : positive := 4;
+             N          : positive := 2;
+             P          : positive := 4;
+             PAR_M      : positive := 1;
+             PAR_P      : positive := 4;
+             USE_BRAM_A : natural := 0;
+             USE_BRAM_B : natural := 0;
+             USE_BRAM_C : natural := 0);
     Port (
         clk             : in  STD_LOGIC;
         rst             : in  STD_LOGIC;
@@ -54,13 +64,24 @@ entity toplevel is
         S_AXIS_B_TLAST  : in  std_logic;
         
         -- AXI4-Stream Output C
-        S_AXIS_C_TVALID : out std_logic;
-        S_AXIS_C_TREADY : in  std_logic;
-        S_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
-        S_AXIS_C_TLAST  : out std_logic);
+        M_AXIS_C_TVALID : out std_logic;
+        M_AXIS_C_TREADY : in  std_logic;
+        M_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
+        M_AXIS_C_TLAST  : out std_logic);
 end toplevel;
 
 architecture Behavioral of toplevel is
+
+constant NTI     : positive := ceil_div(M, PAR_M);
+constant NTJ     : positive := ceil_div(P, PAR_P);
+
+constant DEPTH_A : positive := ((M + PAR_M - 1) / PAR_M) * N;
+constant DEPTH_B : positive := ((P + PAR_P - 1) / PAR_P) * N;
+constant DEPTH_C : positive := NTI * NTJ;
+
+constant AW_A    : positive := clog2(DEPTH_A);
+constant AW_B    : positive := clog2(DEPTH_B);
+constant AW_C    : positive := clog2(DEPTH_C);
 
 
 signal start   : STD_LOGIC;--A/B chargé -> calcul lancé
@@ -90,8 +111,8 @@ signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
         
 signal start_transfert : STD_LOGIC;
 
-signal valid_result : bus_valid_result_t;
-signal coeff_C      : matrix_t;
+signal valid_result : STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
+signal coeff_C      : STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0);
 
 -- lecture de C : 1 coefficient par cycle (banque + adresse)
 signal addr_C  : STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
@@ -101,21 +122,34 @@ begin
 
 --tiling_controler
 tiling_controler : entity work.tiling_ctrl
-port map(
-    clk        => clk,
-    rst        => rst,
-  
-    start      => start,
-    busy       => busy,
-    issue_done => issue_done,
-    
-    addr_A     => addr_A,
-    addr_B     => addr_B,
-  
-    valid_A    => valid_A);
+generic map (AW_A   => AW_A,
+             AW_B   => AW_B,
+             NTI    => NTI,
+             NTJ    => NTJ,
+             N      => N,
+             PAR_M  => PAR_M,
+             PAR_P  => PAR_P)
+port map(clk        => clk,
+         rst        => rst,
+      
+         start      => start,
+         busy       => busy,
+         issue_done => issue_done,
+        
+         addr_A     => addr_A,
+         addr_B     => addr_B,
+      
+         valid_A    => valid_A);
 
 --memory matrix loader
 mem_matrix_loader : entity work.matrix_loader
+generic map (DATA_W => DATA_W,
+             AW_A   => AW_A, 
+             AW_B   => AW_B,
+             N      => N,
+             M      => M,
+             PAR_M  => PAR_M,
+             PAR_P  => PAR_P)
 port map(
     clk             => clk,
     rst             => rst,
@@ -145,6 +179,15 @@ port map(
 
 --matrix_memory_bank
 matrix_memory : entity work.matrix_mem
+generic map (DATA_W     => DATA_W,
+             AW_A       => AW_A,
+             AW_B       => AW_B,
+             PAR_M      => PAR_M,
+             PAR_P      => PAR_P,
+             USE_BRAM_A => USE_BRAM_A,
+             USE_BRAM_B => USE_BRAM_B,
+             DEPTH_A    => DEPTH_A,
+             DEPTH_B    => DEPTH_B)
 port map(
     clk     => clk,
   
@@ -166,6 +209,11 @@ port map(
 
 --core matrix_multiplier
 core_matrix_multiplier : entity work.matrix_multiplier
+generic map (DATA_W => DATA_W,
+             ACCU_W => ACCU_W,
+             N      => N,
+             PAR_M  => PAR_M,
+             PAR_P  => PAR_P)
 port map(
     clk            => clk,
     rst            => rst,
@@ -179,6 +227,12 @@ port map(
 
 --result matrix_multiplier
 result_matrix_memory : entity work.result_matrix_mem
+generic map (ACCU_W      => ACCU_W,
+             PAR_M       => PAR_M,
+             PAR_P       => PAR_P,
+             AW_C        => AW_C,
+             DEPTH_C     => DEPTH_C,
+             USE_BRAM_C  => USE_BRAM_C)
 port map(
     clk             => clk,
     rst             => rst,
@@ -190,9 +244,15 @@ port map(
     
     addr_C          => addr_C,
     rdata_C         => rdata_C);
-   
+
 --memory matrix sender
 memory_matrix_sender : entity work.mem_matrix_sender
+generic map (ACCU_W      => ACCU_W,
+             M           => M,
+             P           => P,
+             PAR_M       => PAR_M,
+             PAR_P       => PAR_P,
+             AW_C        => AW_C)
 port map(
     clk             => clk,
     rst             => rst,
@@ -200,10 +260,10 @@ port map(
     start_transfert => start_transfert,
     compute_done    => compute_done,
     
-    S_AXIS_C_TVALID => S_AXIS_C_TVALID,
-    S_AXIS_C_TREADY => S_AXIS_C_TREADY,
-    S_AXIS_C_TDATA  => S_AXIS_C_TDATA,
-    S_AXIS_C_TLAST  => S_AXIS_C_TLAST,
+    M_AXIS_C_TVALID => M_AXIS_C_TVALID,
+    M_AXIS_C_TREADY => M_AXIS_C_TREADY,
+    M_AXIS_C_TDATA  => M_AXIS_C_TDATA,
+    M_AXIS_C_TLAST  => M_AXIS_C_TLAST,
     
     addr_C          => addr_C,
     rdata_C         => rdata_C);

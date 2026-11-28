@@ -34,6 +34,13 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity matrix_loader is
+    Generic (DATA_W : positive;
+             AW_A   : positive;
+             AW_B   : positive;
+             N      : positive;
+             M      : positive;
+             PAR_M  : positive;
+             PAR_P  : positive);
     Port (clk            : in  STD_LOGIC;
           rst            : in  STD_LOGIC;
           
@@ -165,7 +172,7 @@ process(clk)
                         if(accept_B = '1')then
                             if(cnt_col_k = N - 1)then
                                 cnt_col_k <= 0;
-                                if(cnt_bank_B = PAR_M - 1)then
+                                if(cnt_bank_B = PAR_P - 1)then
                                     cnt_bank_B <= 0;
                                     cnt_base_B <= cnt_base_B + N;
                                 else

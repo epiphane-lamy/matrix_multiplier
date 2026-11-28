@@ -35,7 +35,11 @@ use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
 
 entity matrix_multiplier is
-    Generic (NB_DSP      : INTEGER:=4);
+    Generic (DATA_W : positive;
+             ACCU_W : positive;
+             N      : positive;
+             PAR_M  : positive;
+             PAR_P  : positive);
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
@@ -45,22 +49,13 @@ entity matrix_multiplier is
           coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
           
           -- output MAC result
-          valid_result   : out bus_valid_result_t;
-          coeff_C        : out matrix_t);
+          valid_result   : out STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
+          coeff_C        : out STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0));
 end matrix_multiplier;
+--          valid_result   : out bus_valid_result_t;
+--          coeff_C        : out matrix_t);
 
 architecture Behavioral of matrix_multiplier is
-
-
-function get_use_dsp(index : INTEGER; nb_dsp : INTEGER) return STRING is
-begin
-    if index < nb_dsp then
-        return "yes";
-    else
-        return "no";
-    end if;
-end function;
-
 
 type row_t is array (0 to PAR_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
 type bus_A_t is array (0 to PAR_M-1) of row_t;
@@ -99,8 +94,7 @@ begin
             generic map(
                 DATA_W  => DATA_W,
                 ACCU_W  => ACCU_W,
-                CST_N   => N,
-                DSP     => get_use_dsp(i*PAR_P + j, NB_DSP))
+                CST_N   => N)
             port map(
                 clk          => clk,
                 rst          => rst,
@@ -113,8 +107,10 @@ begin
                 data_out_A   => A_bus(i)(j+1),
                 data_out_B   => B_bus(i+1)(j),
                 
-                valid_result => valid_result(i)(j),
-                result       => coeff_C(i)(j)
+--                valid_result => valid_result(i)(j),
+--                result       => coeff_C(i)(j)
+                valid_result => valid_result(i*PAR_P + j),
+                result       => coeff_C((i*PAR_P+j+1)*ACCU_W-1 downto (i*PAR_P+j)*ACCU_W)
             );
             
         end generate GEN_COL;

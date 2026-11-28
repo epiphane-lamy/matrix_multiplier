@@ -27,6 +27,13 @@ use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
 
 entity tiling_ctrl is
+    Generic (AW_A  : positive;
+             AW_B  : positive;
+             NTI   : positive;
+             NTJ   : positive;
+             N     : positive;
+             PAR_M : positive;
+             PAR_P : positive);
     Port (
         clk        : in  STD_LOGIC;
         rst        : in  STD_LOGIC;

@@ -34,14 +34,22 @@ use work.matrix_multiplier_pkg.ALL;
 --use UNISIM.VComponents.all;
 
 entity result_matrix_mem is
+    Generic (ACCU_W     : positive;
+             PAR_M      : positive;
+             PAR_P      : positive;
+             AW_C       : positive;
+             DEPTH_C    : positive;
+             USE_BRAM_C : natural);
     Port (
         clk             : in  STD_LOGIC;
         rst             : in  STD_LOGIC;
         
         start_transfert : out STD_LOGIC;
         
-        valid_result    : in bus_valid_result_t;
-        coeff_C         : in matrix_t;
+--        valid_result    : in bus_valid_result_t;
+--        coeff_C         : in matrix_t;
+        valid_result    : in STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
+        coeff_C         : in STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0);
         
         -- lecture de C : 1 coefficient par cycle (banque + adresse)
         addr_C          : in  STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
@@ -72,7 +80,7 @@ begin
                     if(rst = '1')then
                         cnt_addr(i)(j) <= 0;
                     else
-                        if(valid_result(i)(j) = '1')then
+                        if(valid_result(i*PAR_P + j) = '1')then
                             if (cnt_addr(i)(j) = DEPTH_C - 1) then
                                 cnt_addr(i)(j) <= 0;
                             else
@@ -87,12 +95,12 @@ begin
                 generic map (DATA_W => ACCU_W,
                              DEPTH  => DEPTH_C,
                              ADDR_W => AW_C,
-                             STYLE  => STYLE_C)
+                             STYLE  => mem_style(USE_BRAM_C))
                 port map (
                     clk   => clk,
-                    we    => valid_result(i)(j),
+                    we    => valid_result(i*PAR_P + j),
                     waddr => waddr,
-                    wdata => coeff_C(i)(j),
+                    wdata => coeff_C((i*PAR_P+j+1)*ACCU_W-1 downto (i*PAR_P+j)*ACCU_W),
                     raddr => UNSIGNED(addr_C((i * PAR_P + j + 1)*AW_C-1 downto (i * PAR_P + j)*AW_C)),
                     rdata => rdata_C((i * PAR_P + j + 1)*ACCU_W-1 downto (i * PAR_P + j)*ACCU_W));
         end generate;
@@ -103,7 +111,7 @@ begin
     begin
         if rising_edge(clk) then
             if(cnt_addr(PAR_M-1)(PAR_P-1) = DEPTH_C-1)then
-                start_transfert <= valid_result(PAR_M-1)(PAR_P-1);
+                start_transfert <= valid_result((PAR_M-1)*PAR_P + (PAR_P-1));
             else
                 start_transfert <= '0';
             end if;

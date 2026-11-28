@@ -38,34 +38,59 @@ entity toplevel_tb is
 end toplevel_tb;
 
 architecture Behavioral of toplevel_tb is
+
+constant DATA_W     : positive := 8;
+constant ACCU_W     : positive := 32;
+
+constant M          : positive := 4;
+constant N          : positive := 2;
+constant P          : positive := 4;
+
+constant PAR_M      : positive := 2;
+constant PAR_P      : positive := 2;
+
+constant USE_BRAM_A : natural := 0;
+constant USE_BRAM_B : natural := 0;
+constant USE_BRAM_C : natural := 0;
  
-component toplevel is
-    Port (
-        clk        : in  STD_LOGIC;
-        rst        : in  STD_LOGIC;
- 
-        busy       : out STD_LOGIC;
-        issue_done : out STD_LOGIC;
- 
-        -- AXI4-Stream Input A
-        S_AXIS_A_TVALID : in  std_logic;
-        S_AXIS_A_TREADY : out std_logic;
-        S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_A_TLAST  : in  std_logic;
- 
-        -- AXI4-Stream Input B
-        S_AXIS_B_TVALID : in  std_logic;
-        S_AXIS_B_TREADY : out std_logic;
-        S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
-        S_AXIS_B_TLAST  : in  std_logic;
- 
-        -- AXI4-Stream Output C
-        S_AXIS_C_TVALID : out std_logic;
-        S_AXIS_C_TREADY : in  std_logic;
-        S_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
-        S_AXIS_C_TLAST  : out std_logic);
+    component toplevel is
+        Generic (
+            DATA_W     : positive;
+            ACCU_W     : positive;
+            M          : positive;
+            N          : positive;
+            P          : positive;
+            PAR_M      : positive;
+            PAR_P      : positive;
+            USE_BRAM_A : natural;
+            USE_BRAM_B : natural;
+            USE_BRAM_C : natural);
+        Port (
+            clk        : in  STD_LOGIC;
+            rst        : in  STD_LOGIC;
+     
+            busy       : out STD_LOGIC;
+            issue_done : out STD_LOGIC;
+     
+            -- AXI4-Stream Input A
+            S_AXIS_A_TVALID : in  std_logic;
+            S_AXIS_A_TREADY : out std_logic;
+            S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+            S_AXIS_A_TLAST  : in  std_logic;
+     
+            -- AXI4-Stream Input B
+            S_AXIS_B_TVALID : in  std_logic;
+            S_AXIS_B_TREADY : out std_logic;
+            S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+            S_AXIS_B_TLAST  : in  std_logic;
+     
+            -- AXI4-Stream Output C
+            M_AXIS_C_TVALID : out std_logic;
+            M_AXIS_C_TREADY : in  std_logic;
+            M_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
+            M_AXIS_C_TLAST  : out std_logic);
 end component toplevel;
- 
+
 signal clk        : STD_LOGIC := '0';
 signal rst        : STD_LOGIC := '0';
  
@@ -88,10 +113,10 @@ signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W-1 downto 0) := (others => '0');
 signal S_AXIS_B_TLAST  : std_logic := '0';
  
 -- AXI4-Stream Output C  (TREADY pilote UNIQUEMENT par stimulus)
-signal S_AXIS_C_TVALID : std_logic;
-signal S_AXIS_C_TREADY : std_logic := '1';
-signal S_AXIS_C_TDATA  : std_logic_vector(ACCU_W-1 downto 0);
-signal S_AXIS_C_TLAST  : std_logic;
+signal M_AXIS_C_TVALID : std_logic;
+signal M_AXIS_C_TREADY : std_logic := '1';
+signal M_AXIS_C_TDATA  : std_logic_vector(ACCU_W-1 downto 0);
+signal M_AXIS_C_TLAST  : std_logic;
  
 constant clock_period : time := 10 ns;
 signal stop_the_clock : boolean := false;
@@ -119,10 +144,34 @@ constant B_MAT : int_mat_t(0 to N_TB-1, 0 to P_TB-1) :=
 --   23  30  37  44
 --   35  46  57  68
 --   47  62  77  92
+
+-- A : 1 x 4  (a adapter si M ou N changent dans le package)
+--constant A_MAT : int_mat_t(0 to M_TB-1, 0 to N_TB-1) :=
+--    (0 => (1, 2, 3, 4));
+ 
+---- B : 4 x 4
+--constant B_MAT : int_mat_t(0 to N_TB-1, 0 to P_TB-1) :=
+--    ((5, 6, 7, 8),
+--     (6, 7, 8, 5),
+--     (7, 8, 5, 6),
+--     (8, 5, 6, 3));
+ 
+-- Resultat attendu C = A x B : 1 x 4
+--   70  64  62  48
  
 begin
- 
-UUT: toplevel
+
+UUT: entity work.toplevel
+generic map (DATA_W     => DATA_W,
+             ACCU_W     => ACCU_W,
+             M          => M,
+             N          => N,
+             P          => P,
+             PAR_M      => PAR_M,
+             PAR_P      => PAR_P,
+             USE_BRAM_A => USE_BRAM_A,
+             USE_BRAM_B => USE_BRAM_B,
+             USE_BRAM_C => USE_BRAM_C)
 port map(
     clk        => clk,
     rst        => rst,
@@ -140,10 +189,10 @@ port map(
     S_AXIS_B_TDATA  => S_AXIS_B_TDATA,
     S_AXIS_B_TLAST  => S_AXIS_B_TLAST,
  
-    S_AXIS_C_TVALID => S_AXIS_C_TVALID,
-    S_AXIS_C_TREADY => S_AXIS_C_TREADY,
-    S_AXIS_C_TDATA  => S_AXIS_C_TDATA,
-    S_AXIS_C_TLAST  => S_AXIS_C_TLAST
+    M_AXIS_C_TVALID => M_AXIS_C_TVALID,
+    M_AXIS_C_TREADY => M_AXIS_C_TREADY,
+    M_AXIS_C_TDATA  => M_AXIS_C_TDATA,
+    M_AXIS_C_TLAST  => M_AXIS_C_TLAST
 );
  
 clocking: process
@@ -242,10 +291,13 @@ begin
     start_A <= '0';
     start_B <= '0';
     
-    S_AXIS_C_TREADY <= '1';
- 
-    wait for 45 * clock_period;
- 
+    M_AXIS_C_TREADY <= '1';
+
+
+    wait until M_AXIS_C_TLAST = '1';
+    
+    wait for 5 * clock_period;
+
     stop_the_clock <= true;
     wait;
 end process;

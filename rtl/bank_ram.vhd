@@ -41,7 +41,7 @@ end bank_ram;
 architecture Behavioral of bank_ram is
  
     type ram_t is array (0 to DEPTH-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
-    signal mem : ram_t := (others => (others => '0'));
+    signal mem : ram_t;-- := (others => (others => '0'));
  
     -- le generic pilote l'attribut : c'est ce qui permet de controler
     -- BRAM / LUTRAM / registres depuis l'exterieur

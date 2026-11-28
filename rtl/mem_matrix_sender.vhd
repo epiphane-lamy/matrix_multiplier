@@ -34,6 +34,12 @@ use work.matrix_multiplier_pkg.ALL;
 --use UNISIM.VComponents.all;
 
 entity mem_matrix_sender is
+    Generic (ACCU_W  : positive;
+             M     : positive;
+             P     : positive;
+             PAR_M : positive;
+             PAR_P : positive;
+             AW_C  : positive);
     Port (clk             : in  STD_LOGIC;
           rst             : in  STD_LOGIC;
  
@@ -41,10 +47,10 @@ entity mem_matrix_sender is
           compute_done    : out STD_LOGIC;  -- impulsion : C transmise en entier
  
           -- AXI4-Stream Output C
-          S_AXIS_C_TVALID : out std_logic;
-          S_AXIS_C_TREADY : in  std_logic;
-          S_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
-          S_AXIS_C_TLAST  : out std_logic;
+          M_AXIS_C_TVALID : out std_logic;
+          M_AXIS_C_TREADY : in  std_logic;
+          M_AXIS_C_TDATA  : out std_logic_vector(ACCU_W-1 downto 0);
+          M_AXIS_C_TLAST  : out std_logic;
  
           -- lecture de C (une adresse par banque, vecteurs aplatis)
           addr_C          : out STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
@@ -68,12 +74,18 @@ architecture Behavioral of mem_matrix_sender is
     signal brow     : integer range 0 to PAR_M*PAR_P-1 := 0;
  
     -- compteurs suivants (combinatoire)
-    signal n_jc       : integer range 0 to PAR_P-1;
-    signal n_tc       : integer range 0 to NTJ_L-1;
-    signal n_ir       : integer range 0 to PAR_M-1;
-    signal n_tr       : integer range 0 to NTI_L-1;
-    signal n_row_base : integer range 0 to NTI_L*NTJ_L-1;
-    signal n_brow     : integer range 0 to PAR_M*PAR_P-1;
+--    signal n_jc       : integer range 0 to PAR_P-1;
+--    signal n_tc       : integer range 0 to NTJ_L-1;
+--    signal n_ir       : integer range 0 to PAR_M-1;
+--    signal n_tr       : integer range 0 to NTI_L-1;
+--    signal n_row_base : integer range 0 to NTI_L*NTJ_L-1;
+--    signal n_brow     : integer range 0 to PAR_M*PAR_P-1;
+    signal n_jc       : integer range 0 to PAR_P;
+    signal n_tc       : integer range 0 to NTJ_L;
+    signal n_ir       : integer range 0 to PAR_M;
+    signal n_tr       : integer range 0 to NTI_L;
+    signal n_row_base : integer range 0 to NTI_L*NTJ_L + NTJ_L;
+    signal n_brow     : integer range 0 to PAR_M*PAR_P;
  
     signal bank_sel  : integer range 0 to PAR_M*PAR_P-1;
  
@@ -86,7 +98,7 @@ architecture Behavioral of mem_matrix_sender is
 begin
  
     tvalid_C <= not c_sent;
-    accept_C <= tvalid_C and S_AXIS_C_TREADY;
+    accept_C <= tvalid_C and M_AXIS_C_TREADY;
  
     col_last <= '1' when (tc = NTJ_L-1 and jc = LAST_JC) else '0';
  
@@ -94,8 +106,8 @@ begin
     tlast_C  <= '1' when (tvalid_C = '1' and col_last = '1' and
                           tr = NTI_L-1 and ir = LAST_IR) else '0';
  
-    S_AXIS_C_TVALID <= tvalid_C;
-    S_AXIS_C_TLAST  <= tlast_C;
+    M_AXIS_C_TVALID <= tvalid_C;
+    M_AXIS_C_TLAST  <= tlast_C;
  
     ------------------------------------------------------------------
     -- Etat suivant des compteurs (combinatoire)
@@ -182,7 +194,7 @@ begin
     -- Donnee (compteurs COURANTS) : selection de la banque
     ------------------------------------------------------------------
     bank_sel       <= brow + jc;
-    S_AXIS_C_TDATA <= rdata_C((bank_sel+1)*ACCU_W-1 downto bank_sel*ACCU_W);
+    M_AXIS_C_TDATA <= rdata_C((bank_sel+1)*ACCU_W-1 downto bank_sel*ACCU_W);
  
     compute_done   <= accept_C and tlast_C;
  

@@ -8,6 +8,15 @@ use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
  
 entity matrix_mem is
+    Generic (DATA_W     : positive;
+             AW_A       : positive;
+             AW_B       : positive;
+             PAR_M      : positive;
+             PAR_P      : positive;
+             USE_BRAM_A : natural;
+             USE_BRAM_B : natural;
+             DEPTH_A    : positive;
+             DEPTH_B    : positive);
     Port (
         clk     : in  STD_LOGIC;
  
@@ -43,7 +52,7 @@ begin
  
         BANK_A : entity work.bank_ram
             generic map (DATA_W => DATA_W, DEPTH => DEPTH_A,
-                         ADDR_W => AW_A,   STYLE => STYLE_A)
+                         ADDR_W => AW_A,   STYLE => mem_style(USE_BRAM_A))
             port map (
                 clk   => clk,
                 we    => we_i,
@@ -60,7 +69,7 @@ begin
  
         BANK_B : entity work.bank_ram
             generic map (DATA_W => DATA_W, DEPTH => DEPTH_B,
-                         ADDR_W => AW_B,   STYLE => STYLE_B)
+                         ADDR_W => AW_B,   STYLE => mem_style(USE_BRAM_B))
             port map (
                 clk   => clk,
                 we    => we_j,
