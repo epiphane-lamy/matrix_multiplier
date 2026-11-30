@@ -46,8 +46,8 @@ constant M          : positive := 4;
 constant N          : positive := 2;
 constant P          : positive := 4;
 
-constant PAR_M      : positive := 2;
-constant PAR_P      : positive := 2;
+constant PAR_M      : positive := 4;
+constant PAR_P      : positive := 4;
 
 constant USE_BRAM_A : natural := 0;
 constant USE_BRAM_B : natural := 0;
