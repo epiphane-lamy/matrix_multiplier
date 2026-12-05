@@ -39,7 +39,8 @@ end toplevel_tb;
 
 architecture Behavioral of toplevel_tb is
 
-constant DATA_W     : positive := 8;
+constant DATA_W_A   : positive := 8;
+constant DATA_W_B   : positive := 9;
 constant ACCU_W     : positive := 32;
 
 constant M          : positive := 4;
@@ -55,7 +56,8 @@ constant USE_BRAM_C : natural := 0;
  
     component toplevel is
         Generic (
-            DATA_W     : positive;
+            DATA_W_A   : positive;
+            DATA_W_B   : positive;
             ACCU_W     : positive;
             M          : positive;
             N          : positive;
@@ -75,13 +77,13 @@ constant USE_BRAM_C : natural := 0;
             -- AXI4-Stream Input A
             S_AXIS_A_TVALID : in  std_logic;
             S_AXIS_A_TREADY : out std_logic;
-            S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+            S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W_A-1 downto 0);
             S_AXIS_A_TLAST  : in  std_logic;
      
             -- AXI4-Stream Input B
             S_AXIS_B_TVALID : in  std_logic;
             S_AXIS_B_TREADY : out std_logic;
-            S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+            S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W_B-1 downto 0);
             S_AXIS_B_TLAST  : in  std_logic;
      
             -- AXI4-Stream Output C
@@ -103,13 +105,13 @@ signal start_B    : std_logic := '0';
 -- AXI4-Stream Input A  (pilote UNIQUEMENT par PROCESS_A)
 signal S_AXIS_A_TVALID : std_logic := '0';
 signal S_AXIS_A_TREADY : std_logic;
-signal S_AXIS_A_TDATA  : std_logic_vector(DATA_W-1 downto 0) := (others => '0');
+signal S_AXIS_A_TDATA  : std_logic_vector(DATA_W_A-1 downto 0) := (others => '0');
 signal S_AXIS_A_TLAST  : std_logic := '0';
  
 -- AXI4-Stream Input B  (pilote UNIQUEMENT par PROCESS_B)
 signal S_AXIS_B_TVALID : std_logic := '0';
 signal S_AXIS_B_TREADY : std_logic;
-signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W-1 downto 0) := (others => '0');
+signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W_B-1 downto 0) := (others => '0');
 signal S_AXIS_B_TLAST  : std_logic := '0';
  
 -- AXI4-Stream Output C  (TREADY pilote UNIQUEMENT par stimulus)
@@ -162,7 +164,8 @@ constant B_MAT : int_mat_t(0 to N_TB-1, 0 to P_TB-1) :=
 begin
 
 UUT: entity work.toplevel
-generic map (DATA_W     => DATA_W,
+generic map (DATA_W_A   => DATA_W_A,
+             DATA_W_B   => DATA_W_B,
              ACCU_W     => ACCU_W,
              M          => M,
              N          => N,
@@ -219,7 +222,7 @@ begin
     for r in 0 to M_TB-1 loop
         for k in 0 to N_TB-1 loop
             S_AXIS_A_TVALID <= '1';
-            S_AXIS_A_TDATA  <= STD_LOGIC_VECTOR(to_signed(A_MAT(r, k), DATA_W));
+            S_AXIS_A_TDATA  <= STD_LOGIC_VECTOR(to_signed(A_MAT(r, k), DATA_W_A));
  
             if (r = M_TB-1 and k = N_TB-1) then
                 S_AXIS_A_TLAST <= '1';
@@ -253,7 +256,7 @@ begin
     for c in 0 to P_TB-1 loop
         for k in 0 to N_TB-1 loop
             S_AXIS_B_TVALID <= '1';
-            S_AXIS_B_TDATA  <= STD_LOGIC_VECTOR(to_signed(B_MAT(k, c), DATA_W));
+            S_AXIS_B_TDATA  <= STD_LOGIC_VECTOR(to_signed(B_MAT(k, c), DATA_W_B));
  
             if (c = P_TB-1 and k = N_TB-1) then
                 S_AXIS_B_TLAST <= '1';

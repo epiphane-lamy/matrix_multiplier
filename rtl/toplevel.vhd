@@ -34,16 +34,17 @@ use work.matrix_multiplier_pkg.ALL;
 --use UNISIM.VComponents.all;
 
 entity toplevel is
-    Generic (DATA_W     : positive := 8;
+    Generic (DATA_W_A   : positive := 8;
+             DATA_W_B   : positive := 8;
              ACCU_W     : positive := 32;
-             M          : positive := 4;
-             N          : positive := 2;
-             P          : positive := 4;
+             M          : positive := 64;
+             N          : positive := 64;
+             P          : positive := 64;
              PAR_M      : positive := 2;
              PAR_P      : positive := 2;
-             USE_BRAM_A : natural := 0;
-             USE_BRAM_B : natural := 0;
-             USE_BRAM_C : natural := 0);
+             USE_BRAM_A : natural  := 1;
+             USE_BRAM_B : natural  := 1;
+             USE_BRAM_C : natural  := 0);
     Port (
         clk             : in  STD_LOGIC;
         rst             : in  STD_LOGIC;
@@ -54,13 +55,13 @@ entity toplevel is
         -- AXI4-Stream Input A
         S_AXIS_A_TVALID : in  std_logic;
         S_AXIS_A_TREADY : out std_logic;
-        S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+        S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W_A-1 downto 0);
         S_AXIS_A_TLAST  : in  std_logic;
       
         -- AXI4-Stream Input B
         S_AXIS_B_TVALID : in  std_logic;
         S_AXIS_B_TREADY : out std_logic;
-        S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+        S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W_B-1 downto 0);
         S_AXIS_B_TLAST  : in  std_logic;
         
         -- AXI4-Stream Output C
@@ -91,13 +92,13 @@ signal compute_done : STD_LOGIC;  -- impulsion : C transmise en entier
 signal we_A    : STD_LOGIC;
 signal wbank_A : integer range 0 to PAR_M-1;
 signal waddr_A : UNSIGNED(AW_A-1 downto 0);
-signal wdata_A : STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+signal wdata_A : STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
 
 -- ecriture de B
 signal we_B    : STD_LOGIC;
 signal wbank_B : integer range 0 to PAR_P-1;
 signal waddr_B : UNSIGNED(AW_B-1 downto 0);
-signal wdata_B : STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+signal wdata_B : STD_LOGIC_VECTOR(DATA_W_B-1 downto 0);
 
           
 -- vers memoires (banques aplaties : banque i = bits (i+1)*AW-1 downto i*AW)
@@ -106,8 +107,8 @@ signal addr_B  : STD_LOGIC_VECTOR(PAR_P*AW_B - 1 downto 0);
 
 -- vers matrix_multiplier (aligne avec les donnees lues, latence 1)
 signal valid_A : STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
-signal coeff_A : STD_LOGIC_VECTOR(PAR_M*DATA_W-1 downto 0);
-signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
+signal coeff_A : STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
+signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
         
 signal start_transfert : STD_LOGIC;
 
@@ -143,13 +144,14 @@ port map(clk        => clk,
 
 --memory matrix loader
 mem_matrix_loader : entity work.matrix_loader
-generic map (DATA_W => DATA_W,
-             AW_A   => AW_A, 
-             AW_B   => AW_B,
-             N      => N,
-             M      => M,
-             PAR_M  => PAR_M,
-             PAR_P  => PAR_P)
+generic map (DATA_W_A => DATA_W_A,
+             DATA_W_B => DATA_W_B,
+             AW_A     => AW_A, 
+             AW_B     => AW_B,
+             N        => N,
+             M        => M,
+             PAR_M    => PAR_M,
+             PAR_P    => PAR_P)
 port map(
     clk             => clk,
     rst             => rst,
@@ -179,7 +181,8 @@ port map(
 
 --matrix_memory_bank
 matrix_memory : entity work.matrix_mem
-generic map (DATA_W     => DATA_W,
+generic map (DATA_W_A => DATA_W_A,
+             DATA_W_B => DATA_W_B,
              AW_A       => AW_A,
              AW_B       => AW_B,
              PAR_M      => PAR_M,
@@ -209,7 +212,8 @@ port map(
 
 --core matrix_multiplier
 core_matrix_multiplier : entity work.matrix_multiplier
-generic map (DATA_W => DATA_W,
+generic map (DATA_W_A => DATA_W_A,
+             DATA_W_B => DATA_W_B,
              ACCU_W => ACCU_W,
              N      => N,
              PAR_M  => PAR_M,

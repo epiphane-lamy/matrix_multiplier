@@ -35,18 +35,19 @@ use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
 
 entity matrix_multiplier is
-    Generic (DATA_W : positive;
-             ACCU_W : positive;
-             N      : positive;
-             PAR_M  : positive;
-             PAR_P  : positive);
+    Generic (DATA_W_A : positive;
+             DATA_W_B : positive;
+             ACCU_W   : positive;
+             N        : positive;
+             PAR_M    : positive;
+             PAR_P    : positive);
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
           -- inputs matrix coeffs
           valid_coeff_in : in STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
-          coeff_A        : in STD_LOGIC_VECTOR(PAR_M*DATA_W-1 downto 0);
-          coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W-1 downto 0);
+          coeff_A        : in STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
+          coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
           
           -- output MAC result
           valid_result   : out STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
@@ -57,11 +58,11 @@ end matrix_multiplier;
 
 architecture Behavioral of matrix_multiplier is
 
-type row_t is array (0 to PAR_P) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type row_t is array (0 to PAR_P) of STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
 type bus_A_t is array (0 to PAR_M-1) of row_t;
 signal A_bus : bus_A_t;
 
-type col_t is array (0 to PAR_P-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+type col_t is array (0 to PAR_P-1) of STD_LOGIC_VECTOR(DATA_W_B-1 downto 0);
 type bus_B_t is array (0 to PAR_M) of col_t;
 signal B_bus : bus_B_t;
 
@@ -73,12 +74,12 @@ begin
 
     COEFF_A_IN : for i in 0 to PAR_M-1 generate
     begin
-        A_bus(i)(0) <= coeff_A((i+1)*DATA_W-1 downto i*DATA_W);
+        A_bus(i)(0) <= coeff_A((i+1)*DATA_W_A-1 downto i*DATA_W_A);
     end generate COEFF_A_IN;
     
     COEFF_B_IN : for j in 0 to PAR_P-1 generate
     begin
-        B_bus(0)(j) <= coeff_B((j+1)*DATA_W-1 downto j*DATA_W);
+        B_bus(0)(j) <= coeff_B((j+1)*DATA_W_B-1 downto j*DATA_W_B);
     end generate COEFF_B_IN;
     
     VALID_IN : for k in 0 to PAR_M-1 generate
@@ -92,9 +93,10 @@ begin
             
             MAC_INST : entity work.MAC
             generic map(
-                DATA_W  => DATA_W,
-                ACCU_W  => ACCU_W,
-                CST_N   => N)
+                DATA_W_A => DATA_W_A,
+                DATA_W_B => DATA_W_B,
+                ACCU_W   => ACCU_W,
+                CST_N    => N)
             port map(
                 clk          => clk,
                 rst          => rst,
@@ -107,8 +109,6 @@ begin
                 data_out_A   => A_bus(i)(j+1),
                 data_out_B   => B_bus(i+1)(j),
                 
---                valid_result => valid_result(i)(j),
---                result       => coeff_C(i)(j)
                 valid_result => valid_result(i*PAR_P + j),
                 result       => coeff_C((i*PAR_P+j+1)*ACCU_W-1 downto (i*PAR_P+j)*ACCU_W)
             );

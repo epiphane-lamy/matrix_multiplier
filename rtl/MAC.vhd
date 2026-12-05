@@ -32,22 +32,23 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity MAC is
-    Generic (DATA_W  : INTEGER;
-             ACCU_W  : INTEGER;
-             CST_N   : INTEGER;
-             DSP     : STRING:="yes");
+    Generic (DATA_W_A : INTEGER;
+             DATA_W_B : INTEGER;
+             ACCU_W   : INTEGER;
+             CST_N    : INTEGER;
+             DSP      : STRING:="yes");
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
           -- inputs matrix coeffs
           valid_in      : in STD_LOGIC;
-          data_in_A     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-          data_in_B     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_in_A     : in STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+          data_in_B     : in STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
           -- outputs matrix coeffs
           valid_out     : out STD_LOGIC;
-          data_out_A    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-          data_out_B    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_out_A    : out STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+          data_out_B    : out STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
           -- output MAC result
           valid_result  : out STD_LOGIC;
@@ -56,8 +57,8 @@ end MAC;
 
 architecture Behavioral of MAC is
 
-signal data_in_A_s : signed((DATA_W - 1) downto 0);
-signal data_in_B_s : signed((DATA_W - 1) downto 0);
+signal data_in_A_s : signed((DATA_W_A - 1) downto 0);
+signal data_in_B_s : signed((DATA_W_B - 1) downto 0);
 signal result_s    : signed((ACCU_W - 1) downto 0);
 
 signal cnt_valid   : integer range 0 to (CST_N - 1):= 0;

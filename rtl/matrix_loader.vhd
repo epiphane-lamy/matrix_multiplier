@@ -34,13 +34,14 @@ use IEEE.NUMERIC_STD.ALL;
 --use UNISIM.VComponents.all;
 
 entity matrix_loader is
-    Generic (DATA_W : positive;
-             AW_A   : positive;
-             AW_B   : positive;
-             N      : positive;
-             M      : positive;
-             PAR_M  : positive;
-             PAR_P  : positive);
+    Generic (DATA_W_A : positive;
+             DATA_W_B : positive;
+             AW_A     : positive;
+             AW_B     : positive;
+             N        : positive;
+             M        : positive;
+             PAR_M    : positive;
+             PAR_P    : positive);
     Port (clk            : in  STD_LOGIC;
           rst            : in  STD_LOGIC;
           
@@ -50,13 +51,13 @@ entity matrix_loader is
           -- AXI4-Stream Input A
           S_AXIS_A_TVALID : in  std_logic;
           S_AXIS_A_TREADY : out std_logic;
-          S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+          S_AXIS_A_TDATA  : in  std_logic_vector(DATA_W_A-1 downto 0);
           S_AXIS_A_TLAST  : in  std_logic;
           
           -- AXI4-Stream Input B
           S_AXIS_B_TVALID : in  std_logic;
           S_AXIS_B_TREADY : out std_logic;
-          S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W-1 downto 0);
+          S_AXIS_B_TDATA  : in  std_logic_vector(DATA_W_B-1 downto 0);
           S_AXIS_B_TLAST  : in  std_logic;
           
           
@@ -64,13 +65,13 @@ entity matrix_loader is
           we_A    : out  STD_LOGIC;
           wbank_A : out  integer range 0 to PAR_M-1;
           waddr_A : out  UNSIGNED(AW_A-1 downto 0);
-          wdata_A : out  STD_LOGIC_VECTOR(DATA_W-1 downto 0);
+          wdata_A : out  STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
  
           -- ecriture de B
           we_B    : out  STD_LOGIC;
           wbank_B : out  integer range 0 to PAR_P-1;
           waddr_B : out  UNSIGNED(AW_B-1 downto 0);
-          wdata_B : out  STD_LOGIC_VECTOR(DATA_W-1 downto 0));
+          wdata_B : out  STD_LOGIC_VECTOR(DATA_W_B-1 downto 0));
 end matrix_loader;
 
 --trame invalide : utiliser tlast pour remonter un flag d'erreur via err_A  
