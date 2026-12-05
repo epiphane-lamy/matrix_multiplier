@@ -36,11 +36,11 @@ use work.matrix_multiplier_pkg.ALL;
 entity toplevel is
     Generic (DATA_W     : positive := 8;
              ACCU_W     : positive := 32;
-             M          : positive := 64;
-             N          : positive := 64;
-             P          : positive := 64;
-             PAR_M      : positive := 14;
-             PAR_P      : positive := 14;
+             M          : positive := 4;
+             N          : positive := 2;
+             P          : positive := 4;
+             PAR_M      : positive := 2;
+             PAR_P      : positive := 2;
              USE_BRAM_A : natural := 0;
              USE_BRAM_B : natural := 0;
              USE_BRAM_C : natural := 0);
