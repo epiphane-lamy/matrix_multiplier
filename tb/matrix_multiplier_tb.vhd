@@ -1,15 +1,15 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 10/17/2026 01:56:51 PM
--- Design Name: 
+-- Design Name: matrix_multiplier_tb
 -- Module Name: matrix_multiplier_tb - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
--- 
+-- Testbench. Manually provides operands to the systolic core.
 -- Dependencies: 
 -- 
 -- Revision:
@@ -21,17 +21,7 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
-
-use work.matrix_pkg.ALL;
+use work.matrix_multiplier_pkg.ALL;
 
 entity matrix_multiplier_tb is
 --  Port ( );
@@ -39,31 +29,45 @@ end matrix_multiplier_tb;
 
 architecture Behavioral of matrix_multiplier_tb is
 
+constant DATA_W_A   : positive := 8;
+constant DATA_W_B   : positive := 8;
+constant ACCU_W     : positive := 32;
+
+constant N          : positive := 2;
+
+constant PAR_M      : positive := 3;
+constant PAR_P      : positive := 3;
+
 
 component matrix_multiplier is
+    Generic (
+        DATA_W_A   : positive;
+        DATA_W_B   : positive;
+        ACCU_W     : positive;
+        N          : positive;
+        PAR_M      : positive;
+        PAR_P      : positive);
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
-          -- inputs matrix coeffs
-          valid_coeff_in : in valid_row_t;
-          coeff_A        : in coeff_A_t;
-          coeff_B        : in coeff_B_t;
+          valid_coeff_in : in STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
+          coeff_A        : in STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
+          coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
           
-          -- output MAC result
-          valid_result   : out bus_valid_result_t;
-          coeff_C        : out matrix_t);
+          valid_result   : out STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
+          coeff_C        : out STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0));
 end component matrix_multiplier;
 
 
 signal clk            : STD_LOGIC := '0';
 signal rst            : STD_LOGIC := '0';
 
-signal valid_coeff_in : valid_row_t;
-signal coeff_A        : coeff_A_t;
-signal coeff_B        : coeff_B_t;
+signal valid_coeff_in : STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
+signal coeff_A        : STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
+signal coeff_B        : STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
 
-signal valid_result   : bus_valid_result_t;
-signal coeff_C        : matrix_t;
+signal valid_result   : STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
+signal coeff_C        : STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0);
 
 
 
@@ -74,6 +78,12 @@ begin
 
 
 UUT: matrix_multiplier
+generic map (DATA_W_A   => DATA_W_A,
+             DATA_W_B   => DATA_W_B,
+             ACCU_W     => ACCU_W,
+             N          => N,
+             PAR_M      => PAR_M,
+             PAR_P      => PAR_P)
 port map(
     clk            => clk,
     rst            => rst,
@@ -96,11 +106,8 @@ begin
     wait;
 end process;
 
--- Processus de stimulus
 stimulus: process
-begin
-    -- Initialisation et Reset
-    
+begin    
     rst            <= '1';
     valid_coeff_in <= (others => '0');
     
@@ -108,86 +115,31 @@ begin
     rst <= '0';
     wait for clock_period;
     
-    
-    -- start matrix 2x2 X 2x2
---    valid_coeff_in(0) <= '1';
---    coeff_A(0)        <= x"01";
---    coeff_B(0)        <= x"01";
-    
---    wait for clock_period;
-    
---    valid_coeff_in(1) <= '1';
---    coeff_A(0)        <= x"02";
---    coeff_B(0)        <= x"03";
---    coeff_A(1)        <= x"03";
---    coeff_B(1)        <= x"02";
-    
---    wait for clock_period;
---    valid_coeff_in(0) <= '0';
---    coeff_A(1)        <= x"04";
---    coeff_B(1)        <= x"04";
-    
---    wait for clock_period;
---    valid_coeff_in(1) <= '0';
-    
-    -- end matrix 2x2 X 2x2
-    
-    
-    --start matrix 3x2 X 2x2
---    valid_coeff_in(0) <= '1';
---    coeff_A(0)        <= x"01";
---    coeff_B(0)        <= x"01";
-    
---    wait for clock_period;
-    
---    valid_coeff_in(1) <= '1';
---    coeff_A(0)        <= x"02";
---    coeff_B(0)        <= x"03";
---    coeff_A(1)        <= x"03";
---    coeff_B(1)        <= x"02";
-    
---    wait for clock_period;
---    valid_coeff_in(0) <= '0';
---    coeff_A(1)        <= x"04";
---    coeff_B(1)        <= x"04";
---    valid_coeff_in(2) <= '1';
---    coeff_A(2)        <= x"05";
-    
---    wait for clock_period;
---    valid_coeff_in(1) <= '0';
---    coeff_A(2)        <= x"06";
-    
-    
---    wait for clock_period;
---    valid_coeff_in(2) <= '0';
-    
-    -- end matrix 3x2 X 2x2
-    
     --start matrix 3x2 X 2x3
     valid_coeff_in(0) <= '1';
-    coeff_A(0)        <= x"01";
-    coeff_B(0)        <= x"01";
+    coeff_A(1*DATA_W_A-1 downto 0*DATA_W_A) <= x"01";
+    coeff_B(1*DATA_W_B-1 downto 0*DATA_W_B) <= x"01";
     
     wait for clock_period;
     
     valid_coeff_in(1) <= '1';
-    coeff_A(0)        <= x"02";
-    coeff_B(0)        <= x"03";
-    coeff_A(1)        <= x"03";
-    coeff_B(1)        <= x"02";
+    coeff_A(1*DATA_W_A-1 downto 0*DATA_W_A) <= x"02";
+    coeff_B(1*DATA_W_B-1 downto 0*DATA_W_B) <= x"03";
+    coeff_A(2*DATA_W_A-1 downto 1*DATA_W_A) <= x"03";
+    coeff_B(2*DATA_W_B-1 downto 1*DATA_W_B) <= x"02";
     
     wait for clock_period;
     valid_coeff_in(0) <= '0';
-    coeff_A(1)        <= x"04";
-    coeff_B(1)        <= x"04";
+    coeff_A(2*DATA_W_A-1 downto 1*DATA_W_A) <= x"04";
+    coeff_B(2*DATA_W_B-1 downto 1*DATA_W_B) <= x"04";
     valid_coeff_in(2) <= '1';
-    coeff_A(2)        <= x"05";
-    coeff_B(2)        <= x"05";
+    coeff_A(3*DATA_W_A-1 downto 2*DATA_W_A) <= x"05";
+    coeff_B(3*DATA_W_B-1 downto 2*DATA_W_B) <= x"05";
     
     wait for clock_period;
     valid_coeff_in(1) <= '0';
-    coeff_A(2)        <= x"06";
-    coeff_B(2)        <= x"06";
+    coeff_A(3*DATA_W_A-1 downto 2*DATA_W_A) <= x"06";
+    coeff_B(3*DATA_W_B-1 downto 2*DATA_W_B) <= x"06";
     
     
     wait for clock_period;

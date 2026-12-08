@@ -1,14 +1,18 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 11/08/2026 08:30:01 PM
--- Design Name: 
+-- Design Name: matrix_multiplier
 -- Module Name: toplevel - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   Connects the loader, the input memories, the tiling controller, the
+--   systolic core, the result memory and the sender. Generics set the matrix
+--   sizes, the grid size (PAR_M x PAR_P = number of DSP), the data widths and
+--   the memory type of each matrix.
 -- 
 -- Dependencies: 
 -- 
@@ -23,15 +27,6 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity toplevel is
     Generic (DATA_W_A   : positive := 8;

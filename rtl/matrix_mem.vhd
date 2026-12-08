@@ -1,6 +1,25 @@
-------------------------------------------------------------------------------
--- Memoire complete A + B
-------------------------------------------------------------------------------
+----------------------------------------------------------------------------------
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
+-- 
+-- Create Date: 11/07/2026 10:58:35 PM
+-- Design Name: matrix_mem
+-- Module Name: matrix_mem - Behavioral
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
+-- Description: 
+--   Input memories: PAR_M banks for A and PAR_P banks for B. One coefficient
+--   is written per cycle (bank + address). All banks are read in parallel
+--   through flattened address and data buses.
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
+----------------------------------------------------------------------------------
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;

@@ -1,14 +1,17 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 11/09/2026 07:30:28 PM
--- Design Name: 
+-- Design Name: result_matrix_mem
 -- Module Name: result_matrix_mem - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   Output memory with one bank per PE. Each result is stored when the PE
+--   raises valid_result, at the address given by a per-bank counter (the n-th
+--   result of a PE belongs to the n-th tile). All banks are read in parallel.
 -- 
 -- Dependencies: 
 -- 
@@ -24,14 +27,6 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
 
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity result_matrix_mem is
     Generic (ACCU_W     : positive;

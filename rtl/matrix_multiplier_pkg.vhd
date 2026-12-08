@@ -1,14 +1,15 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 11/08/2026 09:18:32 PM
--- Design Name: 
+-- Design Name: matrix_multiplier_pkg
 -- Module Name: matrix_multiplier_pkg - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   Parameter-free utility functions: clog2, ceil_div and mem_style.
 -- 
 -- Dependencies: 
 -- 
@@ -21,16 +22,6 @@
 
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
-
 
 package matrix_multiplier_pkg is
 

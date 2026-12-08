@@ -1,14 +1,18 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 11/08/2026 11:02:37 PM
--- Design Name: 
+-- Design Name: matrix_loader
 -- Module Name: matrix_loader - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   AXI-Stream slave for A (row by row) and B (column by column). Counters
+--   place each coefficient in the right bank and address. tready drops once a
+--   matrix is loaded, tlast ends a frame, and start is raised when both
+--   matrices are loaded.
 -- 
 -- Dependencies: 
 -- 
@@ -23,15 +27,6 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use work.matrix_multiplier_pkg.ALL;
 use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity matrix_loader is
     Generic (DATA_W_A : positive;

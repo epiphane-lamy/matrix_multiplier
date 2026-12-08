@@ -1,28 +1,29 @@
 ----------------------------------------------------------------------------------
--- Module Names: bank_ram, matrix_mem
--- Description:
---   bank_ram   : une banque = petite RAM, 1 port d'ecriture, 1 port de lecture
---                synchrone (latence 1 cycle). Le type de ressource est choisi
---                par le generic STYLE ("block", "distributed", "registers", "auto").
---
---   matrix_mem : PAR_M banques pour A + PAR_P banques pour B.
---                Les ports de lecture sont directement compatibles avec
---                tiling_ctrl (vecteurs aplatis, banque i = tranche i).
---
---   Rangement :
---     A[r][k] -> banque (r mod PAR_M), adresse (r / PAR_M)*N + k
---     B[k][c] -> banque (c mod PAR_P), adresse (c / PAR_P)*N + k
---
---   Ordre de compilation : ctrl_pkg (fichier tiling_ctrl.vhd) avant ce fichier.
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
+-- 
+-- Create Date: 11/07/2026 10:52:00 PM
+-- Design Name: bank_ram
+-- Module Name: bank_ram - Behavioral
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
+-- Description: 
+--   One memory bank: one write port, one synchronous read port (1-cycle
+--   latency). The generic STYLE selects BRAM or LUTRAM (ram_style attribute).
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
 ----------------------------------------------------------------------------------
  
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
- 
-------------------------------------------------------------------------------
--- Une banque
-------------------------------------------------------------------------------
+
 entity bank_ram is
     Generic (
         DATA_W : positive := 8;

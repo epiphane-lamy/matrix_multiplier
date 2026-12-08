@@ -1,14 +1,15 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 10/17/2026 07:40:31 AM
--- Design Name: 
+-- Design Name: MAC_tb
 -- Module Name: MAC_tb - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   Testbench. Operands are sent to the PE.
 -- 
 -- Dependencies: 
 -- 
@@ -22,14 +23,6 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity MAC_tb is
 --  Port ( );
@@ -37,26 +30,28 @@ end MAC_tb;
 
 architecture Behavioral of MAC_tb is
 
-constant DATA_W : INTEGER := 8;
-constant ACCU_W : INTEGER := 32;
-constant CST_N  : INTEGER := 3;
+constant DATA_W_A : INTEGER := 8;
+constant DATA_W_B : INTEGER := 8;
+constant ACCU_W   : INTEGER := 32;
+constant CST_N    : INTEGER := 3;
 
 component MAC is
-    Generic (DATA_W : INTEGER;
-             ACCU_W : INTEGER;
-             CST_N  : INTEGER);
+    Generic (DATA_W_A : INTEGER;
+             DATA_W_B : INTEGER;
+             ACCU_W   : INTEGER;
+             CST_N    : INTEGER);
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
           -- inputs matrix coeffs
           valid_in      : in STD_LOGIC;
-          data_in_A     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-          data_in_B     : in STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_in_A     : in STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+          data_in_B     : in STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
           -- outputs matrix coeffs
           valid_out     : out STD_LOGIC;
-          data_out_A    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-          data_out_B    : out STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+          data_out_A    : out STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+          data_out_B    : out STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
           -- output MAC result
           valid_result  : out STD_LOGIC;
@@ -68,12 +63,12 @@ signal clk          : STD_LOGIC := '0';
 signal rst          : STD_LOGIC := '0';
 
 signal valid_in     : STD_LOGIC := '0';
-signal data_in_A    : STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-signal data_in_B    : STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+signal data_in_A    : STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+signal data_in_B    : STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
 
 signal valid_out    : STD_LOGIC := '0';
-signal data_out_A   : STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
-signal data_out_B   : STD_LOGIC_VECTOR ((DATA_W - 1) downto 0);
+signal data_out_A   : STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
+signal data_out_B   : STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
 
 
 signal valid_result : STD_LOGIC := '0';
@@ -88,9 +83,10 @@ begin
 
 UUT: MAC
 generic map(
-    DATA_W  => DATA_W,
-    ACCU_W  => ACCU_W,
-    CST_N   => CST_N)
+    DATA_W_A => DATA_W_A,
+    DATA_W_B => DATA_W_B,
+    ACCU_W   => ACCU_W,
+    CST_N    => CST_N)
 port map(
     clk          => clk,
     rst          => rst,

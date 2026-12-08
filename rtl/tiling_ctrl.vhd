@@ -1,23 +1,25 @@
 ----------------------------------------------------------------------------------
--- Module Name: tiling_ctrl
--- Description: Controleur de tiling pour grille systolique PAR_M x PAR_P.
---
---   Organisation memoire attendue (une banque par ligne de A / colonne de B) :
---     banque A(i) : adresse ti*N + k  contient  A[ti*PAR_M + i][k]
---     banque B(j) : adresse tj*N + k  contient  B[k][tj*PAR_P + j]
---
---   Ordre des tuiles : ti (externe) / tj (interne).
---   Pour chaque MAC(i,j), le n-ieme pulse de valid_result correspond a la
---   tuile n = ti*NTJ + tj (utile pour l'ecriture dans la memoire C).
---
---   Latence memoire supposee : 1 cycle (lecture synchrone BRAM/LUTRAM).
---   -> valid_A est donc retarde d'un cycle par rapport a addr_A/addr_B,
---      pour arriver en meme temps que les donnees lues.
---
---   Les tuiles s'enchainent SANS vider la grille : la ligne i de la tuile
---   suivante demarre exactement quand la ligne i de la tuile courante finit.
---   Lignes/colonnes hors matrice (bords) : on lit des donnees quelconques et
---   on IGNORE les resultats correspondants a l'ecriture dans C.
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
+-- 
+-- Create Date: 11/07/2026 09:12:26 PM
+-- Design Name: tiling_ctrl
+-- Module Name: tiling_ctrl - Behavioral
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
+-- Description: 
+--   Generates read addresses and valid signals for the A and B banks while
+--   walking through the tiles of C. A delay line adds the one-cycle skew per
+--   row and column. Tiles are chained without flushing the grid.
+--   Assumes a 1-cycle memory read latency.
+-- 
+-- Dependencies: 
+-- 
+-- Revision:
+-- Revision 0.01 - File Created
+-- Additional Comments:
+-- 
 ----------------------------------------------------------------------------------
 
 

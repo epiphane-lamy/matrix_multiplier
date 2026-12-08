@@ -3,12 +3,17 @@
 -- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 10/12/2026 04:50:28 PM
--- Design Name: 
+-- Design Name: MAC
 -- Module Name: MAC - Behavioral
 -- Project Name: matrix_multiplier
--- Target Devices: 
--- Tool Versions: 
--- Description: single MAC for matrix multplier computing
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
+-- Description: 
+--   Processing element (PE) of the systolic grid. Multiplies signed operands
+--   and accumulates N products in one DSP. The accumulator restarts at the
+--   first operand of each dot product, and valid_result pulses when the
+--   result is final. Operands and valid are registered and forwarded to the
+--   next PE (one-cycle skew per PE).
 -- 
 -- Dependencies: 
 -- 
@@ -23,13 +28,6 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity MAC is
     Generic (DATA_W_A : INTEGER;

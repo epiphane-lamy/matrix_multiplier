@@ -1,14 +1,16 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 11/08/2026 09:34:21 PM
--- Design Name: 
+-- Design Name: toplevel_tb
 -- Module Name: toplevel_tb - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   Testbench. Two AXI-Stream masters send A and B in parallel, and C is
+--   received with a controllable tready.
 -- 
 -- Dependencies: 
 -- 
@@ -24,14 +26,6 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 use work.matrix_multiplier_pkg.ALL;
 
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
---use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
 
 entity toplevel_tb is
 --  Port ( );
@@ -40,7 +34,7 @@ end toplevel_tb;
 architecture Behavioral of toplevel_tb is
 
 constant DATA_W_A   : positive := 8;
-constant DATA_W_B   : positive := 9;
+constant DATA_W_B   : positive := 8;
 constant ACCU_W     : positive := 32;
 
 constant M          : positive := 4;

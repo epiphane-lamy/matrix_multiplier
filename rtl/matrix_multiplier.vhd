@@ -1,14 +1,17 @@
 ----------------------------------------------------------------------------------
--- Company: 
--- Engineer: 
+-- Company: ENSEIRB-MATMECA
+-- Engineer: Epiphane LAMY
 -- 
 -- Create Date: 10/12/2026 04:51:04 PM
--- Design Name: 
+-- Design Name: matrix_multiplier
 -- Module Name: matrix_multiplier - Behavioral
--- Project Name: 
--- Target Devices: 
--- Tool Versions: 
+-- Project Name: matrix_multiplier
+-- Target Devices: xc7a100ticsg324-1L
+-- Tool Versions: 2022.2
 -- Description: 
+--   PAR_M x PAR_P systolic grid of MAC. A enters on the left, B on top.
+--   PE (i,j) computes one coefficient of the current tile of C.
+--   Ports are flattened: PE (i,j) uses index i*PAR_P + j.
 -- 
 -- Dependencies: 
 -- 
@@ -22,16 +25,6 @@
 library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
-
--- Uncomment the following library declaration if using
--- arithmetic functions with Signed or Unsigned values
-
-
--- Uncomment the following library declaration if instantiating
--- any Xilinx leaf cells in this code.
---library UNISIM;
---use UNISIM.VComponents.all;
-
 use work.matrix_multiplier_pkg.ALL;
 
 entity matrix_multiplier is
