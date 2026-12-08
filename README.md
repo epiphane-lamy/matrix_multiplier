@@ -36,14 +36,14 @@ The matrix coefficients are streamed in at the start of each operation over AXI-
 
 ## Architecture
 
-The design is built around a **systolic array** of PAR_M $\time$s PAR_P processing elements (PE), each containing one multiply-accumulate (MAC) unit mapped onto one DSP48E1. Data of $A$ flows left to right and data of $B$ flows top to bottom, so only the edges of the array are fed and every connection is local (no high fan-out signal, short critical paths).
+The design is built around a **systolic array** of PAR_M $\times$ PAR_P processing elements (PE), each containing one multiply-accumulate (MAC) unit mapped onto one DSP48E1. Data of $A$ flows left to right and data of $B$ flows top to bottom, so only the edges of the array are fed and every connection is local (no high fan-out signal, short critical paths).
 
 The array is smaller than the output matrix in general, so a **tiling controller** reuses it over $NT_i \times NT_j$ tiles of $C$:
 
 $$
-NT_i = \left\lceil \frac{M}{\mathrm{PAR\_M}} \right\rceil,
+NT_i = \left\lceil \frac{M}{\texttt{PAR\_M}} \right\rceil,
 \qquad
-NT_j = \left\lceil \frac{P}{\mathrm{PAR\_P}} \right\rceil
+NT_j = \left\lceil \frac{P}{\texttt{PAR\_P}} \right\rceil
 $$
 
 

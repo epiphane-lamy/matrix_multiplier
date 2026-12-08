@@ -37,11 +37,21 @@ The following model was derived from the architecture:
 
 $$T_\text{charge} = \max(M \cdot N,\; N \cdot P)$$
 
-$$T_\text{calc} = NT_i \cdot NT_j \cdot N + (\mathrm{PAR}_M - 1) + (\mathrm{PAR}_P - 1) + \delta, \qquad \delta = 5$$
+$$
+T_\text{calc} = NT_i \cdot NT_j \cdot N + (\texttt{PAR\_M} - 1) + (\texttt{PAR\_P} - 1) + \delta,
+\qquad \delta = 5
+$$
 
-$$T_\text{lect} = M \cdot P$$
+$$
+T_\text{lect} = M \cdot P
+$$
 
-$$NT_i = \left\lceil \frac{M}{\mathrm{PAR}_M} \right\rceil, \qquad NT_j = \left\lceil \frac{P}{\mathrm{PAR}_P} \right\rceil$$
+$$
+NT_i = \left\lceil \frac{M}{\texttt{PAR\_M}} \right\rceil,
+\qquad
+NT_j = \left\lceil \frac{P}{\texttt{PAR\_P}} \right\rceil
+$$
+
 
 The constant $\delta = 5$ gathers the fixed pipeline latencies (memory read, validity registers, MAC output). Only $T_\text{calc}$ benefits from parallelism: loading and readout are done at one coefficient per cycle.
 
