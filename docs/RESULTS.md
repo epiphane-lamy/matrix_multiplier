@@ -59,17 +59,15 @@ Configuration: $M = P = 4$, $N = 2$ ($A$ is $4 \times 2$, $B$ is $2 \times 4$), 
 | 2×2 | 4 | 71 | 112 | 184 | 0 | 225 | 8 | 15 | 16 | 39 |
 | 4×4 | 16 | 192 | 48 | 1178 | 0 | 194 | 8 | 13 | 16 | 37 |
 
-![Latency breakdown, 4x4 matrix](img/fig_exp1_latence.png)
+![Latency breakdown, 4x4 matrix](img/fig_exp1_latency.png)
 
 *Breakdown of the total latency for the $4 \times 4$ output matrix.*
 
-**DSP control.** The number of implemented DSP48E1 is exactly $\mathrm{PAR}_M \cdot \mathrm{PAR}_P$ for the five grids (1, 2, 4, 4 and 16). Choosing the grid dimensions sets the number of DSPs (one per PE).
+**DSP control.** The number of implemented DSP48E1 is exactly PAR_M $\cdot$ PAR_P for the five grids (1, 2, 4, 4 and 16). Choosing the grid dimensions sets the number of DSPs (one per PE).
 
 **Frequency.** The estimated frequency stays between 194 and 248 MHz with no trend linked to grid size: it does not degrade when going from 1 to 16 PEs. This is a consequence of the systolic architecture, where fan-out and critical path remain small. Remember that these values are lower bounds.
 
 **Grid shape at equal DSP count.** The $1 \times 4$ and $2 \times 2$ grids both use 4 DSPs, but the first needs $1 + 4 = 5$ input banks against $2 + 2 = 4$ for the second. This translates into a slightly lower cost for the square grid (71 vs 78 LUT, 112 vs 118 LUTRAM, 184 vs 190 FF) and one compute cycle less (15 vs 16).
-
-**Observation on the $4 \times 4$ grid.** Its LUTRAM count (48) is lower than for smaller grids while its FF count jumps to 1178. This is likely because the very shallow banks (depth 2 for $A$ and $B$, 1 for $C$) are implemented by Vivado in registers rather than LUTRAM. This was not investigated further.
 
 **Limit of this experiment.** The model reproduces the five measurements of $T_\text{calc}$ exactly. But computation is only a minor part of the latency here: going from $1 \times 1$ to $4 \times 4$ divides $T_\text{calc}$ by 2.8 (37 to 13 cycles) while $T_\text{tot}$ is only divided by 1.65 (61 to 37), with loading and readout representing 65 % of the total on the $4 \times 4$ grid. To study the effect of parallelism on latency, larger matrices are needed.
 
@@ -100,7 +98,7 @@ Gains relative to the $1 \times 1$ grid (LUTRAM configurations):
 | 8×16 | 128 | 10,267 | 126.34 | 26.33 |
 | 14×14 | 196 | 9,823 | 160.73 | 27.52 |
 
-![Latency vs DSP count](img/fig_exp2_latence.png)
+![Latency vs DSP count](img/fig_exp2_latency.png)
 
 *Latency versus number of DSPs (log-log). Compute follows the ideal $1/\text{DSP}$ line; total latency saturates on the floor $T_\text{charge} + T_\text{lect}$.*
 
@@ -151,7 +149,7 @@ The choice therefore depends on bank depth. BRAM is worthwhile when banks approa
 
 ## 4. Study summary
 
-- **Resource control.** The number of DSPs is exactly $\mathrm{PAR}_M \cdot \mathrm{PAR}_P$ for all tested configurations (up to 196 of 240), and the memory type is driven by a parameter.
+- **Resource control.** The number of DSPs is exactly PAR_M $\cdot$ PAR_P for all tested configurations (up to 196 of 240), and the memory type is driven by a parameter.
 - **Latency control.** Compute latency follows an analytical model that reproduces all 11 LUTRAM measurements exactly, and decreases as $1/\text{DSP}$ as long as the grid fits the matrix.
 - **Frequency.** No degradation of the estimated frequency with grid size, thanks to the local connections of the systolic architecture.
 - **Trade-off.** Going from $8 \times 8$ to $8 \times 16$ reduces total latency by 16.6 % (12,307 to 10,267 cycles) for 64 more DSPs. Going next to $14 \times 14$ only gains 4.3 % (9,823 cycles) for 68 more DSPs: PE utilization is key to keeping efficiency high. The best compromise lies between $8 \times 8$ and $8 \times 16$.

@@ -2,7 +2,7 @@
 
 This document explains the design of the matrix multiplier step by step: from a single MAC to a systolic grid, how tiling makes the parallelism adjustable, and how data is fed to and collected from the core. For usage, see the [README](../README.md).
 
-**Notation.** $A$ is $M \times N$, $B$ is $N \times P$, $C = A \times B$ is $M \times P$. The systolic grid has $\mathrm{PAR}_M \times \mathrm{PAR}_P$ processing elements (generics `PAR_M`, `PAR_P`).
+**Notation.** $A$ is $M \times N$, $B$ is $N \times P$, $C = A \times B$ is $M \times P$. The systolic grid has $PAR\_M \times PAR\_P$ processing elements (generics `PAR_M`, `PAR_P`).
 
 ![Complete architecture](img/archi_matrix_multiplier.png)
 
@@ -44,11 +44,13 @@ Each PE $(i, j)$ computes one coefficient of the output tile. Row $i$ of the gri
 
 ### The MAC
 
-Each MAC multiplies two signed integers of `DATA_W_A` and `DATA_W_B` bits and accumulates the product into an `ACCU_W`-bit register. The Vivado `use_dsp` attribute forces the inference of **one DSP48E1 per MAC**. The number of DSPs is therefore equal to the number of PEs, so controlling the DSP count means controlling the grid size.
+Each MAC multiplies two signed integers of `DATA_W_A` and `DATA_W_B` bits and accumulates the product into an `ACCU_W`-bit register. The Vivado `use_dsp` attribute forces the inference of **one DSP48E1 per MAC**, provided that the operand and accumulator widths fit within the DSP48E1 arithmetic capabilities. In particular, the multiplier input widths must not exceed the DSP48E1 multiplier input limits (25 × 18 bits), and the accumulator width must not exceed its 48-bit internal datapath.
+
+The number of DSPs is therefore equal to the number of PEs, so controlling the DSP count means controlling the grid size.
 
 An internal counter tracks the $N$ valid operands received. It has two roles:
 
-- On the **first operand** of a dot product (counter at zero), the accumulator is *overwritten* by the product instead of being added to the previous value. Successive computations chain without any reset.
+- On the **first operand** of a dot product (counter at zero), the accumulator is *overwritten* by the product instead of being added to the previous value.
 - On the **$N$-th operand**, a one-cycle `valid_result` pulse signals that the register holds the final result. On the next cycle the accumulator may already be overwritten, so the result **must be captured on this pulse**.
 
 The MAC also forwards its operands and their validity signal through a register to the next PE: this register is what creates the one-cycle-per-PE delay.
@@ -68,11 +70,15 @@ for r in 0..M-1          -- rows of C
       C[r][c] += A[r][k] * B[k][c]
 ```
 
-In hardware one chooses which loops are **unrolled** (one DSP per iteration, in parallel) and which stay **sequential** (driven by a state machine). The loop on $k$ is sequential inside each MAC. Tiling unrolls only $\mathrm{PAR}_M$ values of $r$ and $\mathrm{PAR}_P$ values of $c$, and makes the two remaining loops sequential:
+In hardware one chooses which loops are **unrolled** (one DSP per iteration, in parallel) and which stay **sequential** (driven by a state machine). The loop on $k$ is sequential inside each MAC. Tiling unrolls only PAR_M values of $r$ and PAR_P values of $c$, and makes the two remaining loops sequential:
 
-$$NT_i = \left\lceil \frac{M}{\mathrm{PAR}_M} \right\rceil, \qquad NT_j = \left\lceil \frac{P}{\mathrm{PAR}_P} \right\rceil$$
+$$
+NT_i = \left\lceil \frac{M}{\mathrm{PAR\_M}} \right\rceil,
+\qquad
+NT_j = \left\lceil \frac{P}{\mathrm{PAR\_P}} \right\rceil
+$$
 
-$C$ is split into $NT_i \cdot NT_j$ **tiles** of size $\mathrm{PAR}_M \times \mathrm{PAR}_P$, and the same PE grid is reused for each tile.
+$C$ is split into $NT_i \cdot NT_j$ **tiles** of size PAR_M $\times$ PAR_P, and the same PE grid is reused for each tile.
 
 | Tile $(t_i, t_j)$ | Rows of $A$ sent | Columns of $B$ sent |
 |:---:|:---:|:---:|
@@ -87,11 +93,11 @@ $C$ is split into $NT_i \cdot NT_j$ **tiles** of size $\mathrm{PAR}_M \times \ma
 
 Parallelism is therefore continuously adjustable:
 
-- $\mathrm{PAR}_M = \mathrm{PAR}_P = 1$: a single DSP and maximum latency ($\approx M \cdot N \cdot P$ compute cycles).
-- $\mathrm{PAR}_M = M$ and $\mathrm{PAR}_P = P$: fully parallel core ($M \cdot P$ DSPs).
-- In between, any product $\mathrm{PAR}_M \cdot \mathrm{PAR}_P$ is possible.
+- PAR_M = PAR_P = 1: a single DSP and maximum latency ($\approx M \cdot N \cdot P$ compute cycles).
+- PAR_M = M and PAR_P = P: fully parallel core ($M \cdot P$ DSPs).
+- In between, any product PAR_M $\cdot$ PAR_P is possible.
 
-When $M$ is not a multiple of $\mathrm{PAR}_M$ or $P$ is not a multiple of $\mathrm{PAR}_P$, the last tile is incomplete: the extra PEs compute values that are never written to the result matrix.
+When $M$ is not a multiple of PAR_M or P is not a multiple of PAR_P, the last tile is incomplete: the extra PEs compute values that are never written to the result matrix.
 
 ### Tiling controller
 
@@ -123,21 +129,31 @@ Each memory must deliver one coefficient per cycle to the core. Each memory is m
 
 | Matrix | Number of banks | Bank depth |
 |:---:|:---:|:---:|
-| $A$ | $\mathrm{PAR}_M$ | $NT_i \cdot N$ |
-| $B$ | $\mathrm{PAR}_P$ | $NT_j \cdot N$ |
-| $C$ | $\mathrm{PAR}_M \cdot \mathrm{PAR}_P$ | $NT_i \cdot NT_j$ |
+| $A$ | PAR_M | $NT_i \cdot$ N |
+| $B$ | PAR_P | $NT_j \cdot$ N |
+| $C$ | PAR_M $\cdot$ PAR_P | $NT_i \cdot NT_j$ |
 
 Word widths are `DATA_W_A` for $A$, `DATA_W_B` for $B$ and `ACCU_W` for $C$.
 
-The number of input banks grows as $\mathrm{PAR}_M + \mathrm{PAR}_P$, while the output matrix needs one bank per PE, i.e. $\mathrm{PAR}_M \times \mathrm{PAR}_P$.
+The number of input banks grows as PAR_M + PAR_P, while the output matrix needs one bank per PE, i.e. PAR_M $\times$ PAR_P.
 
 The placement of coefficients is chosen so that addresses are computed with simple counters:
+$$
+A_{r,k} \rightarrow \text{bank } r \bmod \mathrm{PAR\_M},
+\quad \text{address } \left\lfloor \frac{r}{\mathrm{PAR\_M}} \right\rfloor N + k
+$$
 
-$$A_{r,k} \rightarrow \text{bank } r \bmod \mathrm{PAR}_M,\quad \text{address } \left\lfloor r / \mathrm{PAR}_M \right\rfloor N + k$$
+$$
+B_{k,c} \rightarrow \text{bank } c \bmod \mathrm{PAR\_P},
+\quad \text{address } \left\lfloor \frac{c}{\mathrm{PAR\_P}} \right\rfloor N + k
+$$
 
-$$B_{k,c} \rightarrow \text{bank } c \bmod \mathrm{PAR}_P,\quad \text{address } \left\lfloor c / \mathrm{PAR}_P \right\rfloor N + k$$
-
-$$C_{r,c} \rightarrow \text{bank } (r \bmod \mathrm{PAR}_M)\,\mathrm{PAR}_P + (c \bmod \mathrm{PAR}_P),\quad \text{address } \left\lfloor r / \mathrm{PAR}_M \right\rfloor NT_j + \left\lfloor c / \mathrm{PAR}_P \right\rfloor$$
+$$
+C_{r,c} \rightarrow
+\text{bank } (r \bmod \mathrm{PAR\_M})\,\mathrm{PAR\_P} + (c \bmod \mathrm{PAR\_P}),
+\quad \text{address } \left\lfloor \frac{r}{\mathrm{PAR\_M}} \right\rfloor NT_j
++ \left\lfloor \frac{c}{\mathrm{PAR\_P}} \right\rfloor
+$$
 
 Band $t_i$ of $A$ corresponds to addresses $t_i N$ to $t_i N + N - 1$ of every bank, which makes the re-reads of $A$ for successive tiles trivial. Reads are synchronous: data arrives one cycle after the address, and the validity signal sent to the core is delayed by one cycle to stay aligned.
 
@@ -156,7 +172,7 @@ Coefficients are sent in bursts, one per transfer, over two AXI-Stream slave por
 - $A$ is sent **row by row**.
 - $B$ is sent **column by column**, so both ports share exactly the same logic.
 
-Three nested counters are enough: $k$ advances at each coefficient and wraps after $N - 1$. When $k$ wraps, the bank counter advances (from $0$ to $\mathrm{PAR}_M - 1$ for $A$, $0$ to $\mathrm{PAR}_P - 1$ for $B$). When the bank counter wraps, an address base register advances by $N$. The address is the sum of the base and $k$.
+Three nested counters are enough: $k$ advances at each coefficient and wraps after $N - 1$. When $k$ wraps, the bank counter advances (from $0$ to PAR_M - 1 for $A$, $0$ to PAR_P - 1 for $B$). When the bank counter wraps, an address base register advances by $N$. The address is the sum of the base and $k$.
 
 The implemented AXI-Stream protocol is minimal: `tvalid`, `tready` and `tdata`, plus `tlast` so the IP can be connected to a Xilinx DMA.
 
@@ -169,9 +185,10 @@ The implemented AXI-Stream protocol is minimal: `tvalid`, `tready` and `tdata`, 
 
 ## 6. The result matrix
 
-The result follows the inverse principle. PEs on the same anti-diagonal of the grid finish at the same cycle. To avoid write conflicts, **each PE writes into its own bank**. The write enable is the PE's `valid_result`, the data is its accumulator, and a counter local to the bank gives the address: the $n$-th result of a PE corresponds to tile $n = t_i NT_j + t_j$, i.e. to coefficient $C_{t_i \mathrm{PAR}_M + i,\; t_j \mathrm{PAR}_P + j}$. Each PE produces exactly $NT_i \cdot NT_j$ results per computation, so the counter wraps by itself at this value. The end of the computation is detected on the last result of the PE at the opposite corner of the grid.
+The result follows the inverse principle. PEs on the same anti-diagonal of the grid finish at the same cycle. To avoid write conflicts, **each PE writes into its own bank**. The write enable is the PE's `valid_result`, the data is its accumulator, and a counter local to the bank gives the address: the $n$-th result of a PE corresponds to tile $n = t_i NT_j + t_j$, i.e. to coefficient $C_{t_i \mathrm{PAR\_M} + i,\; t_j \mathrm{PAR\_P} + j}$
+. Each PE produces exactly $NT_i \cdot NT_j$ results per computation, so the counter wraps by itself at this value. The end of the computation is detected on the last result of the PE at the opposite corner of the grid.
 
-An emission block (`mem_matrix_sender`) then reads $C$ row by row and transmits it on an AXI-Stream master port, with `tlast` on the last coefficient. For each coefficient $C_{r,c}$ it must select the bank and address given by the formulas above. The block maintains counters for $c \bmod \mathrm{PAR}_P$, $\lfloor c / \mathrm{PAR}_P \rfloor$, $r \bmod \mathrm{PAR}_M$, $\lfloor r / \mathrm{PAR}_M \rfloor$, plus two address accumulators that advance by $NT_j$ and $\mathrm{PAR}_P$. It also handles matrices whose dimensions are not multiples of the grid: the end of a row is detected on the last real element, and coefficients of incomplete tiles are never read.
+An emission block (`mem_matrix_sender`) then reads $C$ row by row and transmits it on an AXI-Stream master port, with `tlast` on the last coefficient. For each coefficient $C_{r,c}$ it must select the bank and address given by the formulas above. The block maintains counters for $c \bmod \mathrm{PAR\_P}$, $\lfloor c / \mathrm{PAR\_P} \rfloor$, $r \bmod \mathrm{PAR\_M}$, $\lfloor r / \mathrm{PAR\_M} \rfloor$, plus two address accumulators that advance by $NT_j$ and $\mathrm{PAR\_P}$. It also handles matrices whose dimensions are not multiples of the grid: the end of a row is detected on the last real element, and coefficients of incomplete tiles are never read.
 
 Two details are needed for correct emission with a synchronous memory read and a variable `tready`:
 
@@ -187,7 +204,7 @@ Two details are needed for correct emission with a synchronous memory read and a
 | `matrix_loader` | AXI-Stream reception of $A$ and $B$, storage in the banks, start trigger |
 | `matrix_mem` | Input banks (`PAR_M` for $A$, `PAR_P` for $B$) |
 | `tiling_ctrl` | Address and valid generation with skew, tile traversal |
-| `matrix_multiplier` | Systolic $\mathrm{PAR}_M \times \mathrm{PAR}_P$ grid of PEs |
+| `matrix_multiplier` | Systolic PAR_M $\times$ PAR_P grid of PEs |
 | `MAC` | Multiply-accumulate (1 DSP) and forwarding to neighbours |
 | `result_matrix_mem` | One bank per PE for $C$, end-of-compute detection |
 | `mem_matrix_sender` | Serialization of $C$ onto the AXI-Stream master port |
