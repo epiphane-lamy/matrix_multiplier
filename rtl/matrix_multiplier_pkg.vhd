@@ -25,13 +25,13 @@ use IEEE.STD_LOGIC_1164.ALL;
 
 package matrix_multiplier_pkg is
 
-    -- nombre de bits pour adresser n mots (au moins 1)
+    -- Number of bits required to address N words (at least 1)
     function clog2(n : positive) return positive;
 
-    -- division entiere par exces : ceil(a / b)
-        function ceil_div(a : positive; b : positive) return positive;
+    -- Integer division rounded up: ceil(a / b)
+    function ceil_div(a : positive; b : positive) return positive;
 
-    -- 1 -> "block" (BRAM), autre -> "distributed" (LUTRAM)
+    -- 1 -> "block" (BRAM), other -> "distributed" (LUTRAM)
     function mem_style(use_bram : natural) return string;
 
 end package matrix_multiplier_pkg;

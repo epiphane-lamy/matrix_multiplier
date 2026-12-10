@@ -37,17 +37,15 @@ entity matrix_multiplier is
     Port (clk            : in STD_LOGIC;
           rst            : in STD_LOGIC;
           
-          -- inputs matrix coeffs
+          -- matrix coeffs inputs
           valid_coeff_in : in STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
           coeff_A        : in STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
           coeff_B        : in STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
           
-          -- output MAC result
+          -- PE result output
           valid_result   : out STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
           coeff_C        : out STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0));
 end matrix_multiplier;
---          valid_result   : out bus_valid_result_t;
---          coeff_C        : out matrix_t);
 
 architecture Behavioral of matrix_multiplier is
 
@@ -80,7 +78,7 @@ begin
         valid_bus(k)(0) <= valid_coeff_in(k);
     end generate VALID_IN;
 
-    -- MACs
+    -- PEs
     GEN_ROW : for i in 0 to PAR_M-1 generate
         GEN_COL : for j in 0 to PAR_P-1 generate
             

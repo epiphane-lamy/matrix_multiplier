@@ -40,8 +40,8 @@ entity matrix_loader is
     Port (clk            : in  STD_LOGIC;
           rst            : in  STD_LOGIC;
           
-          start          : out STD_LOGIC;--A/B chargé -> calcul lancé
-          compute_done   : in  STD_LOGIC;--calcul terminé -> A/B peut etre rechargé
+          start        : out STD_LOGIC; -- A/B loaded -> computation starts
+          compute_done : in  STD_LOGIC; -- Computation completed -> A/B can be reloaded
           
           -- AXI4-Stream Input A
           S_AXIS_A_TVALID : in  std_logic;
@@ -56,24 +56,23 @@ entity matrix_loader is
           S_AXIS_B_TLAST  : in  std_logic;
           
           
-          -- ecriture de A : 1 coefficient par cycle (banque + adresse)
+          -- Write A: one coefficient per cycle (bank and address provided)
           we_A    : out  STD_LOGIC;
           wbank_A : out  integer range 0 to PAR_M-1;
           waddr_A : out  UNSIGNED(AW_A-1 downto 0);
           wdata_A : out  STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
- 
-          -- ecriture de B
+
+          -- Write B: one coefficient per cycle (bank and address provided)
           we_B    : out  STD_LOGIC;
           wbank_B : out  integer range 0 to PAR_P-1;
           waddr_B : out  UNSIGNED(AW_B-1 downto 0);
           wdata_B : out  STD_LOGIC_VECTOR(DATA_W_B-1 downto 0));
 end matrix_loader;
 
---trame invalide : utiliser tlast pour remonter un flag d'erreur via err_A  
 
 architecture Behavioral of matrix_loader is
 
---signaux matrice A
+-- Matrix A signals
 signal accept_A      : STD_LOGIC;
 signal tready_A      : STD_LOGIC;
 signal a_loaded      : STD_LOGIC;
@@ -83,7 +82,7 @@ signal cnt_row_k     : integer range 0 to (N - 1):= 0;
 signal cnt_base_A    : integer range 0 to (N * M):= 0;
 
 
---signaux matrice B
+-- Matrix B signals
 signal accept_B      : STD_LOGIC;
 signal tready_B      : STD_LOGIC;
 signal b_loaded      : STD_LOGIC;
@@ -98,7 +97,7 @@ signal both_loaded_d : STD_LOGIC;
 
 begin
 
--- process computing the counter for A matrix coeffs addr
+-- Process computing the address counter for matrix A coefficients
 process(clk)
     begin
         if(clk'event and clk='1')then
@@ -145,8 +144,7 @@ wbank_A <= cnt_bank_A;
 waddr_A <= to_unsigned(cnt_base_A + cnt_row_k, AW_A);
 wdata_A <= S_AXIS_A_TDATA;
 
-
--- process computing the counter for B matrix coeffs addr
+-- Process computing the address counter for matrix B coefficients
 process(clk)
     begin
         if(clk'event and clk='1')then

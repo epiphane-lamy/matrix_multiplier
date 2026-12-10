@@ -32,6 +32,7 @@ entity bank_ram is
         STYLE  : string   := "auto");
     Port (
         clk   : in  STD_LOGIC;
+        
         we    : in  STD_LOGIC;
         waddr : in  UNSIGNED(ADDR_W-1 downto 0);
         wdata : in  STD_LOGIC_VECTOR(DATA_W-1 downto 0);
@@ -42,10 +43,8 @@ end bank_ram;
 architecture Behavioral of bank_ram is
  
     type ram_t is array (0 to DEPTH-1) of STD_LOGIC_VECTOR(DATA_W-1 downto 0);
-    signal mem : ram_t;-- := (others => (others => '0'));
- 
-    -- le generic pilote l'attribut : c'est ce qui permet de controler
-    -- BRAM / LUTRAM / registres depuis l'exterieur
+    signal mem : ram_t;
+
     attribute ram_style : string;
     attribute ram_style of mem : signal is STYLE;
  
@@ -57,7 +56,6 @@ begin
             if we = '1' then
                 mem(to_integer(waddr)) <= wdata;
             end if;
-            -- lecture synchrone : la donnee arrive 1 cycle apres l'adresse
             rdata <= mem(to_integer(raddr));
         end if;
     end process;

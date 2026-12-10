@@ -43,17 +43,17 @@ component MAC is
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
-          -- inputs matrix coeffs
+          -- matrix coeffs inputs
           valid_in      : in STD_LOGIC;
           data_in_A     : in STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
           data_in_B     : in STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
-          -- outputs matrix coeffs
+          -- matrix coeffs outputs
           valid_out     : out STD_LOGIC;
           data_out_A    : out STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
           data_out_B    : out STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
-          -- output MAC result
+          -- PE result output
           valid_result  : out STD_LOGIC;
           result        : out STD_LOGIC_VECTOR ((ACCU_W - 1) downto 0));
 end component MAC;
@@ -113,10 +113,10 @@ begin
     wait;
 end process;
 
--- Processus de stimulus
+-- Stimulus process
 stimulus: process
 begin
-    -- Initialisation et Reset
+    -- Initialization and reset
     rst <= '1';
     valid_in <= '0';
     data_in_A <= x"00";

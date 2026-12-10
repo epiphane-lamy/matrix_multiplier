@@ -32,20 +32,20 @@ entity toplevel is
     Generic (DATA_W_A   : positive := 8;
              DATA_W_B   : positive := 8;
              ACCU_W     : positive := 32;
-             M          : positive := 64;
-             N          : positive := 64;
-             P          : positive := 64;
+             M          : positive := 4;
+             N          : positive := 2;
+             P          : positive := 4;
              PAR_M      : positive := 2;
              PAR_P      : positive := 2;
-             USE_BRAM_A : natural  := 1;
-             USE_BRAM_B : natural  := 1;
+             USE_BRAM_A : natural  := 0;
+             USE_BRAM_B : natural  := 0;
              USE_BRAM_C : natural  := 0);
     Port (
         clk             : in  STD_LOGIC;
         rst             : in  STD_LOGIC;
         
-        busy            : out STD_LOGIC;   -- '1' pendant l'emission des adresses
-        issue_done      : out STD_LOGIC;   -- pulse : derniere adresse emise
+        busy       : out STD_LOGIC;   -- '1' while addresses are being issued
+        issue_done : out STD_LOGIC;   -- Pulse indicating that the last address has been issued
         
         -- AXI4-Stream Input A
         S_AXIS_A_TVALID : in  std_logic;
@@ -80,27 +80,27 @@ constant AW_B    : positive := clog2(DEPTH_B);
 constant AW_C    : positive := clog2(DEPTH_C);
 
 
-signal start   : STD_LOGIC;--A/B chargé -> calcul lancé
-signal compute_done : STD_LOGIC;  -- impulsion : C transmise en entier
+signal start        : STD_LOGIC;  -- (A/B loaded): One-cycle pulse: starts the computation
+signal compute_done : STD_LOGIC;  -- Computation completed -> A/B can be reloaded
 
--- ecriture de A : 1 coefficient par cycle (banque + adresse)
+-- Write A: one coefficient per cycle (bank and address provided)
 signal we_A    : STD_LOGIC;
 signal wbank_A : integer range 0 to PAR_M-1;
 signal waddr_A : UNSIGNED(AW_A-1 downto 0);
 signal wdata_A : STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
 
--- ecriture de B
+-- Write B: one coefficient per cycle (bank and address provided)
 signal we_B    : STD_LOGIC;
 signal wbank_B : integer range 0 to PAR_P-1;
 signal waddr_B : UNSIGNED(AW_B-1 downto 0);
 signal wdata_B : STD_LOGIC_VECTOR(DATA_W_B-1 downto 0);
 
           
--- vers memoires (banques aplaties : banque i = bits (i+1)*AW-1 downto i*AW)
+-- To memories (flattened banks: bank i = bits (i+1)*AW-1 downto i*AW)
 signal addr_A  : STD_LOGIC_VECTOR(PAR_M*AW_A - 1 downto 0);
 signal addr_B  : STD_LOGIC_VECTOR(PAR_P*AW_B - 1 downto 0);
 
--- vers matrix_multiplier (aligne avec les donnees lues, latence 1)
+-- To matrix_multiplier (aligned with the read data, 1-cycle latency)
 signal valid_A : STD_LOGIC_VECTOR(PAR_M - 1 downto 0);
 signal coeff_A : STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
 signal coeff_B : STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0);
@@ -110,14 +110,14 @@ signal start_transfert : STD_LOGIC;
 signal valid_result : STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
 signal coeff_C      : STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0);
 
--- lecture de C : 1 coefficient par cycle (banque + adresse)
+-- Read C matrix
 signal addr_C  : STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
 signal rdata_C : STD_LOGIC_VECTOR((PAR_M * PAR_P) * ACCU_W - 1 downto 0);
 
 begin
 
---tiling_controler
-tiling_controler : entity work.tiling_ctrl
+--tiling_controller
+tiling_controller : entity work.tiling_ctrl
 generic map (AW_A   => AW_A,
              AW_B   => AW_B,
              NTI    => NTI,

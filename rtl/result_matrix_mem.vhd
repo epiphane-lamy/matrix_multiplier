@@ -41,12 +41,10 @@ entity result_matrix_mem is
         
         start_transfert : out STD_LOGIC;
         
---        valid_result    : in bus_valid_result_t;
---        coeff_C         : in matrix_t;
         valid_result    : in STD_LOGIC_VECTOR(PAR_M*PAR_P-1 downto 0);
         coeff_C         : in STD_LOGIC_VECTOR(PAR_M*PAR_P*ACCU_W-1 downto 0);
         
-        -- lecture de C : 1 coefficient par cycle (banque + adresse)
+        -- Read C matrix
         addr_C          : in  STD_LOGIC_VECTOR((PAR_M * PAR_P) * AW_C - 1 downto 0);
         rdata_C         : out STD_LOGIC_VECTOR((PAR_M * PAR_P) * ACCU_W - 1 downto 0));
 end result_matrix_mem;
@@ -101,7 +99,7 @@ begin
         end generate;
     end generate;
     
-    -- impulsion d'un cycle, une fois la derniere ecriture effectuee
+    -- One-cycle pulse generated after the last write operation
     process(clk)
     begin
         if rising_edge(clk) then

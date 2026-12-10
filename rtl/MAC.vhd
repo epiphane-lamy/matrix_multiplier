@@ -38,17 +38,17 @@ entity MAC is
     Port (clk           : in STD_LOGIC;
           rst           : in STD_LOGIC;
           
-          -- inputs matrix coeffs
+          -- matrix coeffs inputs
           valid_in      : in STD_LOGIC;
           data_in_A     : in STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
           data_in_B     : in STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
-          -- outputs matrix coeffs
+          -- matrix coeffs outputs
           valid_out     : out STD_LOGIC;
           data_out_A    : out STD_LOGIC_VECTOR ((DATA_W_A - 1) downto 0);
           data_out_B    : out STD_LOGIC_VECTOR ((DATA_W_B - 1) downto 0);
           
-          -- output MAC result
+          -- PE result output
           valid_result  : out STD_LOGIC;
           result        : out STD_LOGIC_VECTOR ((ACCU_W - 1) downto 0));
 end MAC;
@@ -66,7 +66,7 @@ attribute use_dsp of result_s : signal is DSP;
 
 begin
 
--- process computing the MAC
+-- MAC computation process
 process(clk)
     begin
         if(clk'event and clk='1')then
@@ -75,7 +75,7 @@ process(clk)
             else
                 if(valid_in = '1')then
                     if(cnt_valid = 0)then
-                        -- premier element d'un produit scalaire : on repart de zero
+                        -- first element
                         result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W);
                     else
                         result_s <= resize(data_in_A_s * data_in_B_s, ACCU_W) + result_s;
@@ -90,7 +90,7 @@ data_in_B_s <= signed(data_in_B);
 
 result      <= STD_LOGIC_VECTOR(result_s);
 
--- process producing valid_result for the MAC result
+-- Process generating valid_result for the MAC output
 process(clk)
     begin
         if(clk'event and clk='1')then

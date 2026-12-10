@@ -41,8 +41,8 @@ constant M          : positive := 4;
 constant N          : positive := 2;
 constant P          : positive := 4;
 
-constant PAR_M      : positive := 1;
-constant PAR_P      : positive := 4;
+constant PAR_M      : positive := 2;
+constant PAR_P      : positive := 2;
 
 constant USE_BRAM_A : natural := 0;
 constant USE_BRAM_B : natural := 0;
@@ -96,19 +96,19 @@ signal issue_done : STD_LOGIC;
 signal start_A    : std_logic := '0';
 signal start_B    : std_logic := '0';
  
--- AXI4-Stream Input A  (pilote UNIQUEMENT par PROCESS_A)
+-- AXI4-Stream Input A (controlled exclusively by PROCESS_A)
 signal S_AXIS_A_TVALID : std_logic := '0';
 signal S_AXIS_A_TREADY : std_logic;
 signal S_AXIS_A_TDATA  : std_logic_vector(DATA_W_A-1 downto 0) := (others => '0');
 signal S_AXIS_A_TLAST  : std_logic := '0';
  
--- AXI4-Stream Input B  (pilote UNIQUEMENT par PROCESS_B)
+-- AXI4-Stream Input B  (controlled exclusively by PROCESS_B)
 signal S_AXIS_B_TVALID : std_logic := '0';
 signal S_AXIS_B_TREADY : std_logic;
 signal S_AXIS_B_TDATA  : std_logic_vector(DATA_W_B-1 downto 0) := (others => '0');
 signal S_AXIS_B_TLAST  : std_logic := '0';
  
--- AXI4-Stream Output C  (TREADY pilote UNIQUEMENT par stimulus)
+-- AXI4-Stream Output C (TREADY controlled exclusively by stimulus)
 signal M_AXIS_C_TVALID : std_logic;
 signal M_AXIS_C_TREADY : std_logic := '1';
 signal M_AXIS_C_TDATA  : std_logic_vector(ACCU_W-1 downto 0);
@@ -123,7 +123,7 @@ constant P_TB : positive := P;
  
 type int_mat_t is array (natural range <>, natural range <>) of integer;
  
--- A : 4 x 2  (a adapter si M ou N changent dans le package)
+-- A : 4 x 2
 constant A_MAT : int_mat_t(0 to M_TB-1, 0 to N_TB-1) :=
     ((1, 2),
      (3, 4),
@@ -135,24 +135,24 @@ constant B_MAT : int_mat_t(0 to N_TB-1, 0 to P_TB-1) :=
     ((1, 2, 3, 4),
      (5, 6, 7, 8));
  
--- Resultat attendu C = A x B : 4 x 4
+-- Expected result C = A x B : 4 x 4
 --   11  14  17  20
 --   23  30  37  44
 --   35  46  57  68
 --   47  62  77  92
 
--- A : 1 x 4  (a adapter si M ou N changent dans le package)
+-- A : 1 x 4
 --constant A_MAT : int_mat_t(0 to M_TB-1, 0 to N_TB-1) :=
 --    (0 => (1, 2, 3, 4));
  
----- B : 4 x 4
+-- B : 4 x 4
 --constant B_MAT : int_mat_t(0 to N_TB-1, 0 to P_TB-1) :=
 --    ((5, 6, 7, 8),
 --     (6, 7, 8, 5),
 --     (7, 8, 5, 6),
 --     (8, 5, 6, 3));
  
--- Resultat attendu C = A x B : 1 x 4
+-- Expected result C = A x B : 1 x 4
 --   70  64  62  48
  
 begin
@@ -200,13 +200,9 @@ begin
     end loop;
     wait;
 end process;
- 
-----------------------------------------------------------------------
--- Maitre AXI-Stream pour A : seul process a piloter les signaux A
-----------------------------------------------------------------------
+
 PROCESS_A : process
 begin
-    -- initialisation ICI (et plus dans stimulus)
     S_AXIS_A_TVALID <= '0';
     S_AXIS_A_TDATA  <= (others => '0');
     S_AXIS_A_TLAST  <= '0';
@@ -223,8 +219,7 @@ begin
             else
                 S_AXIS_A_TLAST <= '0';
             end if;
- 
-            -- le transfert a lieu quand TVALID=1 ET TREADY=1 a un front montant
+
             wait until rising_edge(clk) and S_AXIS_A_TREADY = '1';
         end loop;
     end loop;
@@ -234,11 +229,7 @@ begin
  
     wait;
 end process;
- 
-----------------------------------------------------------------------
--- Maitre AXI-Stream pour B : seul process a piloter les signaux B
--- (B envoyee colonne par colonne : B_MAT(k, c) avec k varie le plus vite)
-----------------------------------------------------------------------
+
 PROCESS_B : process
 begin
     S_AXIS_B_TVALID <= '0';
@@ -267,10 +258,8 @@ begin
  
     wait;
 end process;
- 
-----------------------------------------------------------------------
--- Stimulus : reset, declenchement des envois, contre-pression sur C
-----------------------------------------------------------------------
+
+
 stimulus: process
 begin
     rst     <= '1';
@@ -280,8 +269,8 @@ begin
     wait for 2 * clock_period;
     rst <= '0';
     wait for clock_period;
- 
-    -- lance PROCESS_A et PROCESS_B en parallele
+    
+    -- start sending A and B matrix
     start_A <= '1';
     start_B <= '1';
     wait for clock_period;

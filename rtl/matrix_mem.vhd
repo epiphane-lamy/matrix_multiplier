@@ -39,24 +39,24 @@ entity matrix_mem is
              DEPTH_B    : positive);
     Port (
         clk     : in  STD_LOGIC;
- 
-        -- ecriture de A : 1 coefficient par cycle (banque + adresse fournies)
+        
+        -- Write A: one coefficient per cycle (bank and address provided)
         we_A    : in  STD_LOGIC;
         wbank_A : in  integer range 0 to PAR_M-1;
         waddr_A : in  UNSIGNED(AW_A-1 downto 0);
         wdata_A : in  STD_LOGIC_VECTOR(DATA_W_A-1 downto 0);
  
-        -- ecriture de B
+        -- Write B: one coefficient per cycle (bank and address provided)
         we_B    : in  STD_LOGIC;
         wbank_B : in  integer range 0 to PAR_P-1;
         waddr_B : in  UNSIGNED(AW_B-1 downto 0);
         wdata_B : in  STD_LOGIC_VECTOR(DATA_W_B-1 downto 0);
- 
-        -- lecture : adresses venant de tiling_ctrl (vecteurs aplatis)
+        
+        -- Read: addresses provided by tiling_ctrl (flattened vectors)
         addr_A  : in  STD_LOGIC_VECTOR(PAR_M*AW_A-1 downto 0);
         addr_B  : in  STD_LOGIC_VECTOR(PAR_P*AW_B-1 downto 0);
- 
-        -- donnees lues (1 cycle apres l'adresse), banque i = tranche i
+        
+        -- Read data, bank i = slice i
         rdata_A : out STD_LOGIC_VECTOR(PAR_M*DATA_W_A-1 downto 0);
         rdata_B : out STD_LOGIC_VECTOR(PAR_P*DATA_W_B-1 downto 0));
 end matrix_mem;
@@ -67,7 +67,7 @@ begin
     GEN_BANKS_A : for i in 0 to PAR_M-1 generate
         signal we_i : STD_LOGIC;
     begin
-        -- l'ecriture n'active que la banque designee
+        -- Enable the selected bank
         we_i <= we_A when wbank_A = i else '0';
  
         BANK_A : entity work.bank_ram

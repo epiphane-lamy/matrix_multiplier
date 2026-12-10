@@ -39,15 +39,16 @@ entity tiling_ctrl is
     Port (
         clk        : in  STD_LOGIC;
         rst        : in  STD_LOGIC;
-        start      : in  STD_LOGIC;   -- pulse 1 cycle : lance le calcul
-        busy       : out STD_LOGIC;   -- '1' pendant l'emission des adresses
-        issue_done : out STD_LOGIC;   -- pulse : derniere adresse emise
+        start      : in  STD_LOGIC;   -- One-cycle pulse: starts the computation
+        busy       : out STD_LOGIC;   -- '1' while addresses are being issued
+        issue_done : out STD_LOGIC;   -- Pulse indicating that the last address has been issued
 
-        -- vers memoires (banques aplaties : banque i = bits (i+1)*AW-1 downto i*AW)
+
+        -- To memories (flattened banks: bank i = bits (i+1)*AW-1 downto i*AW)
         addr_A     : out STD_LOGIC_VECTOR(PAR_M*AW_A - 1 downto 0);
         addr_B     : out STD_LOGIC_VECTOR(PAR_P*AW_B - 1 downto 0);
 
-        -- vers matrix_multiplier (aligne avec les donnees lues, latence 1)
+        -- To matrix_multiplier (aligned with the read data, 1-cycle latency)
         valid_A    : out STD_LOGIC_VECTOR(PAR_M - 1 downto 0));
 end tiling_ctrl;
 
@@ -56,19 +57,19 @@ architecture Behavioral of tiling_ctrl is
     type state_t is (IDLE, RUN);
     signal state : state_t := IDLE;
 
-    -- compteurs du "flux de reference" (ligne 0 / colonne 0)
+    -- Reference stream counters (row 0 / column 0)
     signal k     : integer range 0 to N-1   := 0;
-    signal ti    : integer range 0 to NTI-1 := 0;
-    signal tj    : integer range 0 to NTJ-1 := 0;
+    signal ti    : integer range 0 to NTI-1 := 0;    -- row index of tile
+    signal tj    : integer range 0 to NTJ-1 := 0;    -- column index of tile
     signal baseA : integer range 0 to NTI*N-1 := 0;  -- = ti*N + k
     signal baseB : integer range 0 to NTJ*N-1 := 0;  -- = tj*N + k
 
-    -- lignes a retard : l'etage i correspond au retard (skew) de i cycles
+    -- Delay lines: stage i corresponds to a delay (skew) of i cycles
     type addrA_arr_t is array (0 to PAR_M-1) of integer range 0 to NTI*N-1;
     type addrB_arr_t is array (0 to PAR_P-1) of integer range 0 to NTJ*N-1;
-    signal aA : addrA_arr_t := (others => 0);
-    signal aB : addrB_arr_t := (others => 0);
-    signal vA : STD_LOGIC_VECTOR(PAR_M-1 downto 0) := (others => '0');
+    signal aA : addrA_arr_t := (others => 0);  --address A
+    signal aB : addrB_arr_t := (others => 0);  --address B
+    signal vA : STD_LOGIC_VECTOR(PAR_M-1 downto 0) := (others => '0');  --Valid A
 
 begin
 
@@ -89,7 +90,7 @@ begin
             else
                 issue_done <= '0';
 
-                -- decalage : etage s <= etage s-1 (skew d'un cycle par ligne/colonne)
+                -- Shift: stage s <= stage s-1 (one-cycle skew per row/column)
                 for s in 1 to PAR_M-1 loop
                     vA(s) <= vA(s-1);
                     aA(s) <= aA(s-1);
@@ -98,7 +99,7 @@ begin
                     aB(s) <= aB(s-1);
                 end loop;
 
-                -- etage 0 : par defaut rien n'est emis
+                -- Stage 0: no output at the Beginning
                 vA(0) <= '0';
 
                 case state is
@@ -117,17 +118,17 @@ begin
                         aA(0) <= baseA;
                         aB(0) <= baseB;
 
-                        -- avancement des compteurs
+                        -- counters running
                         if k /= N-1 then
-                            -- au milieu d'un produit scalaire
+                            -- During MAC computation
                             k     <= k + 1;
                             baseA <= baseA + 1;
                             baseB <= baseB + 1;
                         else
                             k <= 0;
                             if tj /= NTJ-1 then
-                                -- tuile suivante, meme bande de lignes de A :
-                                -- on relit les memes lignes de A (retour a ti*N)
+                                -- Next tile, same A row block:
+                                -- Read the same A rows again (reset to ti*N)
                                 tj    <= tj + 1;
                                 baseA <= baseA - (N-1);
                                 baseB <= baseB + 1;          -- = (tj+1)*N
@@ -138,7 +139,7 @@ begin
                                     ti    <= ti + 1;
                                     baseA <= baseA + 1;      -- = (ti+1)*N
                                 else
-                                    -- derniere tuile terminee
+                                    -- Last tile completed
                                     state      <= IDLE;
                                     baseA      <= 0;
                                     issue_done <= '1';
@@ -151,7 +152,7 @@ begin
         end if;
     end process;
 
-    -- sorties adresses (banque i = etage i de la ligne a retard)
+    -- Address outputs (bank i = stage i of the delay line)
     GEN_ADDR_A : for i in 0 to PAR_M-1 generate
         addr_A((i+1)*AW_A - 1 downto i*AW_A) <= STD_LOGIC_VECTOR(to_unsigned(aA(i), AW_A));
     end generate;
@@ -160,7 +161,7 @@ begin
         addr_B((j+1)*AW_B - 1 downto j*AW_B) <= STD_LOGIC_VECTOR(to_unsigned(aB(j), AW_B));
     end generate;
 
-    -- valid vers le coeur : 1 cycle de plus pour s'aligner sur la lecture memoire
+    -- Valid signal to the core: one additional cycle to align with the memory read latency
     process(clk)
     begin
         if rising_edge(clk) then
